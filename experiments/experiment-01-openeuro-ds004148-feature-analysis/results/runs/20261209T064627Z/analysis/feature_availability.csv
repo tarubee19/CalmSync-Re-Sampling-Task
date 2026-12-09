@@ -1,0 +1,371 @@
+fs,track,feature,status,reason
+500,A,delta,ok,
+500,A,theta,ok,
+500,A,alpha,ok,
+500,A,beta,ok,
+500,A,low_beta,ok,
+500,A,high_beta,ok,
+500,A,gamma,ok,
+500,A,rel_delta,ok,
+500,A,rel_theta,ok,
+500,A,rel_alpha_avg,ok,
+500,A,EI,ok,
+500,A,TBR,ok,
+500,A,arousal,ok,
+500,A,MWI,ok,
+500,A,fatigue,ok,
+500,A,alpha_share,ok,
+500,A,theta_alpha,ok,
+500,A,low_high_beta,ok,
+500,A,high_beta_share,ok,
+500,A,stress_index,ok,
+500,A,FAA,ok,
+500,A,spectral_entropy_fp1,ok,
+500,A,spectral_entropy_avg,ok,
+500,A,wavelet_entropy_fp1,level_mapping_differs,4-level Haar bands scale with fs
+500,A,wavelet_entropy_avg,level_mapping_differs,4-level Haar bands scale with fs
+500,A,rms_avg,ok,
+500,A,kurtosis_avg,ok,
+500,A,kurtosis_fp1,ok,
+500,A,hjorth_complexity_avg,ok,
+500,A,coh_theta,ok,
+500,A,coh_alpha,ok,
+500,A,coh_beta,ok,
+500,A,theta_c,ok,
+500,A,beta_c,ok,
+500,A,res_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+500,A,rTR_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+500,A,rTR_alpha,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+242,A,delta,ok,
+242,A,theta,ok,
+242,A,alpha,ok,
+242,A,beta,ok,
+242,A,low_beta,ok,
+242,A,high_beta,ok,
+242,A,gamma,ok,
+242,A,rel_delta,ok,
+242,A,rel_theta,ok,
+242,A,rel_alpha_avg,ok,
+242,A,EI,ok,
+242,A,TBR,ok,
+242,A,arousal,ok,
+242,A,MWI,ok,
+242,A,fatigue,ok,
+242,A,alpha_share,ok,
+242,A,theta_alpha,ok,
+242,A,low_high_beta,ok,
+242,A,high_beta_share,ok,
+242,A,stress_index,ok,
+242,A,FAA,ok,
+242,A,spectral_entropy_fp1,ok,
+242,A,spectral_entropy_avg,ok,
+242,A,wavelet_entropy_fp1,level_mapping_differs,4-level Haar bands scale with fs
+242,A,wavelet_entropy_avg,level_mapping_differs,4-level Haar bands scale with fs
+242,A,rms_avg,ok,
+242,A,kurtosis_avg,ok,
+242,A,kurtosis_fp1,ok,
+242,A,hjorth_complexity_avg,ok,
+242,A,coh_theta,ok,
+242,A,coh_alpha,ok,
+242,A,coh_beta,ok,
+242,A,theta_c,ok,
+242,A,beta_c,ok,
+242,A,res_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+242,A,rTR_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+242,A,rTR_alpha,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+128,A,delta,ok,
+128,A,theta,ok,
+128,A,alpha,ok,
+128,A,beta,ok,
+128,A,low_beta,ok,
+128,A,high_beta,ok,
+128,A,gamma,ok,
+128,A,rel_delta,ok,
+128,A,rel_theta,ok,
+128,A,rel_alpha_avg,ok,
+128,A,EI,ok,
+128,A,TBR,ok,
+128,A,arousal,ok,
+128,A,MWI,ok,
+128,A,fatigue,ok,
+128,A,alpha_share,ok,
+128,A,theta_alpha,ok,
+128,A,low_high_beta,ok,
+128,A,high_beta_share,ok,
+128,A,stress_index,ok,
+128,A,FAA,ok,
+128,A,spectral_entropy_fp1,ok,
+128,A,spectral_entropy_avg,ok,
+128,A,wavelet_entropy_fp1,level_mapping_differs,4-level Haar bands scale with fs
+128,A,wavelet_entropy_avg,level_mapping_differs,4-level Haar bands scale with fs
+128,A,rms_avg,ok,
+128,A,kurtosis_avg,ok,
+128,A,kurtosis_fp1,ok,
+128,A,hjorth_complexity_avg,ok,
+128,A,coh_theta,ok,
+128,A,coh_alpha,ok,
+128,A,coh_beta,ok,
+128,A,theta_c,ok,
+128,A,beta_c,ok,
+128,A,res_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+128,A,rTR_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+128,A,rTR_alpha,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+100,A,delta,ok,
+100,A,theta,ok,
+100,A,alpha,ok,
+100,A,beta,ok,
+100,A,low_beta,ok,
+100,A,high_beta,ok,
+100,A,gamma,attenuated_near_nyquist,"needs 45 Hz, flat to 40.0 Hz"
+100,A,rel_delta,attenuated_near_nyquist,"needs 45 Hz, flat to 40.0 Hz"
+100,A,rel_theta,attenuated_near_nyquist,"needs 45 Hz, flat to 40.0 Hz"
+100,A,rel_alpha_avg,attenuated_near_nyquist,"needs 45 Hz, flat to 40.0 Hz"
+100,A,EI,ok,
+100,A,TBR,ok,
+100,A,arousal,ok,
+100,A,MWI,attenuated_near_nyquist,"needs 45 Hz, flat to 40.0 Hz"
+100,A,fatigue,ok,
+100,A,alpha_share,ok,
+100,A,theta_alpha,ok,
+100,A,low_high_beta,ok,
+100,A,high_beta_share,attenuated_near_nyquist,"needs 45 Hz, flat to 40.0 Hz"
+100,A,stress_index,ok,
+100,A,FAA,ok,
+100,A,spectral_entropy_fp1,attenuated_near_nyquist,"needs 45 Hz, flat to 40.0 Hz"
+100,A,spectral_entropy_avg,attenuated_near_nyquist,"needs 45 Hz, flat to 40.0 Hz"
+100,A,wavelet_entropy_fp1,level_mapping_differs,4-level Haar bands scale with fs
+100,A,wavelet_entropy_avg,level_mapping_differs,4-level Haar bands scale with fs
+100,A,rms_avg,bandwidth_reduced,anti-alias edge 40.0 Hz < 45.0 Hz
+100,A,kurtosis_avg,bandwidth_reduced,anti-alias edge 40.0 Hz < 45.0 Hz
+100,A,kurtosis_fp1,bandwidth_reduced,anti-alias edge 40.0 Hz < 45.0 Hz
+100,A,hjorth_complexity_avg,bandwidth_reduced,anti-alias edge 40.0 Hz < 45.0 Hz
+100,A,coh_theta,ok,
+100,A,coh_alpha,ok,
+100,A,coh_beta,ok,
+100,A,theta_c,ok,
+100,A,beta_c,attenuated_near_nyquist,"needs 45 Hz, flat to 40.0 Hz"
+100,A,res_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+100,A,rTR_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+100,A,rTR_alpha,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+80,A,delta,ok,
+80,A,theta,ok,
+80,A,alpha,ok,
+80,A,beta,ok,
+80,A,low_beta,ok,
+80,A,high_beta,ok,
+80,A,gamma,unavailable_above_nyquist,"needs 45 Hz, Nyquist 40.0 Hz"
+80,A,rel_delta,unavailable_above_nyquist,"needs 45 Hz, Nyquist 40.0 Hz"
+80,A,rel_theta,unavailable_above_nyquist,"needs 45 Hz, Nyquist 40.0 Hz"
+80,A,rel_alpha_avg,unavailable_above_nyquist,"needs 45 Hz, Nyquist 40.0 Hz"
+80,A,EI,ok,
+80,A,TBR,ok,
+80,A,arousal,ok,
+80,A,MWI,unavailable_above_nyquist,"needs 45 Hz, Nyquist 40.0 Hz"
+80,A,fatigue,ok,
+80,A,alpha_share,ok,
+80,A,theta_alpha,ok,
+80,A,low_high_beta,ok,
+80,A,high_beta_share,unavailable_above_nyquist,"needs 45 Hz, Nyquist 40.0 Hz"
+80,A,stress_index,ok,
+80,A,FAA,ok,
+80,A,spectral_entropy_fp1,unavailable_above_nyquist,"needs 45 Hz, Nyquist 40.0 Hz"
+80,A,spectral_entropy_avg,unavailable_above_nyquist,"needs 45 Hz, Nyquist 40.0 Hz"
+80,A,wavelet_entropy_fp1,level_mapping_differs,4-level Haar bands scale with fs
+80,A,wavelet_entropy_avg,level_mapping_differs,4-level Haar bands scale with fs
+80,A,rms_avg,bandwidth_reduced,anti-alias edge 32.0 Hz < 45.0 Hz
+80,A,kurtosis_avg,bandwidth_reduced,anti-alias edge 32.0 Hz < 45.0 Hz
+80,A,kurtosis_fp1,bandwidth_reduced,anti-alias edge 32.0 Hz < 45.0 Hz
+80,A,hjorth_complexity_avg,bandwidth_reduced,anti-alias edge 32.0 Hz < 45.0 Hz
+80,A,coh_theta,ok,
+80,A,coh_alpha,ok,
+80,A,coh_beta,ok,
+80,A,theta_c,ok,
+80,A,beta_c,unavailable_above_nyquist,"needs 45 Hz, Nyquist 40.0 Hz"
+80,A,res_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+80,A,rTR_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+80,A,rTR_alpha,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+500,B,delta,ok,
+500,B,theta,ok,
+500,B,alpha,ok,
+500,B,beta,ok,
+500,B,low_beta,ok,
+500,B,high_beta,ok,
+500,B,gamma,not_defined_in_track,Track B is limited to 0.5-30 Hz
+500,B,rel_delta,ok,
+500,B,rel_theta,ok,
+500,B,rel_alpha_avg,ok,
+500,B,EI,ok,
+500,B,TBR,ok,
+500,B,arousal,ok,
+500,B,MWI,ok,
+500,B,fatigue,ok,
+500,B,alpha_share,ok,
+500,B,theta_alpha,ok,
+500,B,low_high_beta,ok,
+500,B,high_beta_share,ok,
+500,B,stress_index,ok,
+500,B,FAA,ok,
+500,B,spectral_entropy_fp1,ok,
+500,B,spectral_entropy_avg,ok,
+500,B,wavelet_entropy_fp1,ok,fixed physical bands 0.5-30 Hz (proxy)
+500,B,wavelet_entropy_avg,ok,fixed physical bands 0.5-30 Hz (proxy)
+500,B,rms_avg,ok,
+500,B,kurtosis_avg,ok,
+500,B,kurtosis_fp1,ok,
+500,B,hjorth_complexity_avg,ok,
+500,B,coh_theta,ok,
+500,B,coh_alpha,ok,
+500,B,coh_beta,ok,
+500,B,theta_c,ok,
+500,B,beta_c,not_defined_in_track,Track B is limited to 0.5-30 Hz
+500,B,res_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+500,B,rTR_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+500,B,rTR_alpha,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+242,B,delta,ok,
+242,B,theta,ok,
+242,B,alpha,ok,
+242,B,beta,ok,
+242,B,low_beta,ok,
+242,B,high_beta,ok,
+242,B,gamma,not_defined_in_track,Track B is limited to 0.5-30 Hz
+242,B,rel_delta,ok,
+242,B,rel_theta,ok,
+242,B,rel_alpha_avg,ok,
+242,B,EI,ok,
+242,B,TBR,ok,
+242,B,arousal,ok,
+242,B,MWI,ok,
+242,B,fatigue,ok,
+242,B,alpha_share,ok,
+242,B,theta_alpha,ok,
+242,B,low_high_beta,ok,
+242,B,high_beta_share,ok,
+242,B,stress_index,ok,
+242,B,FAA,ok,
+242,B,spectral_entropy_fp1,ok,
+242,B,spectral_entropy_avg,ok,
+242,B,wavelet_entropy_fp1,ok,fixed physical bands 0.5-30 Hz (proxy)
+242,B,wavelet_entropy_avg,ok,fixed physical bands 0.5-30 Hz (proxy)
+242,B,rms_avg,ok,
+242,B,kurtosis_avg,ok,
+242,B,kurtosis_fp1,ok,
+242,B,hjorth_complexity_avg,ok,
+242,B,coh_theta,ok,
+242,B,coh_alpha,ok,
+242,B,coh_beta,ok,
+242,B,theta_c,ok,
+242,B,beta_c,not_defined_in_track,Track B is limited to 0.5-30 Hz
+242,B,res_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+242,B,rTR_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+242,B,rTR_alpha,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+128,B,delta,ok,
+128,B,theta,ok,
+128,B,alpha,ok,
+128,B,beta,ok,
+128,B,low_beta,ok,
+128,B,high_beta,ok,
+128,B,gamma,not_defined_in_track,Track B is limited to 0.5-30 Hz
+128,B,rel_delta,ok,
+128,B,rel_theta,ok,
+128,B,rel_alpha_avg,ok,
+128,B,EI,ok,
+128,B,TBR,ok,
+128,B,arousal,ok,
+128,B,MWI,ok,
+128,B,fatigue,ok,
+128,B,alpha_share,ok,
+128,B,theta_alpha,ok,
+128,B,low_high_beta,ok,
+128,B,high_beta_share,ok,
+128,B,stress_index,ok,
+128,B,FAA,ok,
+128,B,spectral_entropy_fp1,ok,
+128,B,spectral_entropy_avg,ok,
+128,B,wavelet_entropy_fp1,ok,fixed physical bands 0.5-30 Hz (proxy)
+128,B,wavelet_entropy_avg,ok,fixed physical bands 0.5-30 Hz (proxy)
+128,B,rms_avg,ok,
+128,B,kurtosis_avg,ok,
+128,B,kurtosis_fp1,ok,
+128,B,hjorth_complexity_avg,ok,
+128,B,coh_theta,ok,
+128,B,coh_alpha,ok,
+128,B,coh_beta,ok,
+128,B,theta_c,ok,
+128,B,beta_c,not_defined_in_track,Track B is limited to 0.5-30 Hz
+128,B,res_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+128,B,rTR_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+128,B,rTR_alpha,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+100,B,delta,ok,
+100,B,theta,ok,
+100,B,alpha,ok,
+100,B,beta,ok,
+100,B,low_beta,ok,
+100,B,high_beta,ok,
+100,B,gamma,not_defined_in_track,Track B is limited to 0.5-30 Hz
+100,B,rel_delta,ok,
+100,B,rel_theta,ok,
+100,B,rel_alpha_avg,ok,
+100,B,EI,ok,
+100,B,TBR,ok,
+100,B,arousal,ok,
+100,B,MWI,ok,
+100,B,fatigue,ok,
+100,B,alpha_share,ok,
+100,B,theta_alpha,ok,
+100,B,low_high_beta,ok,
+100,B,high_beta_share,ok,
+100,B,stress_index,ok,
+100,B,FAA,ok,
+100,B,spectral_entropy_fp1,ok,
+100,B,spectral_entropy_avg,ok,
+100,B,wavelet_entropy_fp1,ok,fixed physical bands 0.5-30 Hz (proxy)
+100,B,wavelet_entropy_avg,ok,fixed physical bands 0.5-30 Hz (proxy)
+100,B,rms_avg,ok,
+100,B,kurtosis_avg,ok,
+100,B,kurtosis_fp1,ok,
+100,B,hjorth_complexity_avg,ok,
+100,B,coh_theta,ok,
+100,B,coh_alpha,ok,
+100,B,coh_beta,ok,
+100,B,theta_c,ok,
+100,B,beta_c,not_defined_in_track,Track B is limited to 0.5-30 Hz
+100,B,res_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+100,B,rTR_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+100,B,rTR_alpha,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+80,B,delta,ok,
+80,B,theta,ok,
+80,B,alpha,ok,
+80,B,beta,ok,
+80,B,low_beta,ok,
+80,B,high_beta,ok,
+80,B,gamma,not_defined_in_track,Track B is limited to 0.5-30 Hz
+80,B,rel_delta,ok,
+80,B,rel_theta,ok,
+80,B,rel_alpha_avg,ok,
+80,B,EI,ok,
+80,B,TBR,ok,
+80,B,arousal,ok,
+80,B,MWI,ok,
+80,B,fatigue,ok,
+80,B,alpha_share,ok,
+80,B,theta_alpha,ok,
+80,B,low_high_beta,ok,
+80,B,high_beta_share,ok,
+80,B,stress_index,ok,
+80,B,FAA,ok,
+80,B,spectral_entropy_fp1,ok,
+80,B,spectral_entropy_avg,ok,
+80,B,wavelet_entropy_fp1,ok,fixed physical bands 0.5-30 Hz (proxy)
+80,B,wavelet_entropy_avg,ok,fixed physical bands 0.5-30 Hz (proxy)
+80,B,rms_avg,ok,
+80,B,kurtosis_avg,ok,
+80,B,kurtosis_fp1,ok,
+80,B,hjorth_complexity_avg,ok,
+80,B,coh_theta,ok,
+80,B,coh_alpha,ok,
+80,B,coh_beta,ok,
+80,B,theta_c,ok,
+80,B,beta_c,not_defined_in_track,Track B is limited to 0.5-30 Hz
+80,B,res_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+80,B,rTR_theta,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none
+80,B,rTR_alpha,unavailable_no_post_task_rest,needs rest recorded after the session; ds004148 has none

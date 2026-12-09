@@ -1,0 +1,77 @@
+# multi-sampling-rate feature comparison.
+# Pre-registered on 2026-12-09, before any multi-rate feature value was computed on real data.
+# Rationale for every value: docs/phase3_analysis_plan.md. Changing anything here after
+# results exist requires an entry in decisions.md (in the experiment folder).
+
+reference_fs: 500
+targets_hz: [242, 128, 100, 80]
+
+# Recordings. Primary = QC decisions (frozen copy below); sub-04 eyes open excluded (D24).
+phase2_decisions: "configs/phase2_recording_decisions.csv"
+groups:
+  primary: "eyes_closed_and_tasks"     # eyesclosed, mathematic, memory, music
+  secondary: "eyes_open_possible_ica"  # eyesopen, analysed and classified separately (D22)
+
+# Preprocessing variants. "primary" is the QC pipeline unchanged. "no_notch" drops only
+# the CalmSync 50 Hz notch (step 2a) and is a sensitivity analysis, never the primary result.
+variants: ["primary", "no_notch"]
+
+# Windows used. Primary: windows not flagged by QC (flags set at 500 Hz, carried to
+# every rate, so each comparison uses the identical set of windows). Sensitivity: all windows.
+windows_primary: "unflagged"
+
+# Features analysed on a log scale for agreement (strictly positive, ratio-scale quantities).
+log_scale_features: [delta, theta, alpha, beta, low_beta, high_beta, gamma,
+                     rel_delta, rel_theta, rel_alpha_avg, EI, TBR, arousal, MWI, fatigue,
+                     alpha_share, theta_alpha, low_high_beta, high_beta_share, stress_index,
+                     rms_avg, hjorth_complexity_avg]
+# Features for which a relative percentage change is reported (strictly positive). For the others
+# (FAA, kurtosis, θc, βc: can be zero or negative, or are already logarithms) it is not defined.
+relative_change_features: [delta, theta, alpha, beta, low_beta, high_beta, gamma,
+                           rel_delta, rel_theta, rel_alpha_avg, EI, TBR, arousal, MWI, fatigue,
+                           alpha_share, theta_alpha, low_high_beta, high_beta_share, stress_index,
+                           rms_avg, hjorth_complexity_avg,
+                           spectral_entropy_fp1, spectral_entropy_avg,
+                           wavelet_entropy_fp1, wavelet_entropy_avg,
+                           coh_theta, coh_alpha, coh_beta]
+
+# Stability classification (pre-registered). Applied per feature x rate x track x group to the
+# primary data set. Inputs:
+#   r_rec      Pearson r between recording means at the target rate and at 500 Hz
+#   rho_rec    Spearman rho, same pairs
+#   r_win      median over recordings of the within-recording Pearson r of window values
+#   std_bias   |mean difference of recording means| / SD of the 500 Hz recording means
+#   rel_bias   |geometric-mean ratio - 1| of recording means (log-scale features only)
+# Log-scale features use log values for r_rec, r_win, std_bias and the Bland-Altman limits.
+classification:
+  stable:   {r_rec_min: 0.95, rho_rec_min: 0.95, r_win_min: 0.90, std_bias_max: 0.20, rel_bias_max: 0.05}
+  degraded: {r_rec_below: 0.90, rho_rec_below: 0.90, r_win_below: 0.75}
+  # changed = computable, not degraded, not stable
+  unavailable_statuses: [unavailable_above_nyquist, not_defined_in_track, unavailable_no_post_task_rest]
+
+# Test-retest comparison (descriptive, not used in the classification).
+retest:
+  sessions: ["ses-session2", "ses-session3"]
+  manifest: "configs/retest_manifest_v1.0.1.csv"
+  scratch_dir: "/content/scratch/ds004148_retest"   # Colab local disk; not copied to Drive (D27)
+  fs: 500
+  # ratio = rate-induced MAE / session-to-session MAE, both at recording level, same scale
+  ratio_bands: {well_below: 0.25, below: 1.0}
+
+# sub-10 ~30 Hz peak quantification.
+peak:
+  search_hz: [26.0, 34.0]
+  flank_hz: [[22.0, 25.0], [35.0, 38.0]]
+  welch_segment_s: 4.0     # 0.25 Hz resolution, for this diagnostic only
+  prominent_db: 6.0        # peak density >= 6 dB above the flank median counts as a peak
+
+# Inference: participant-clustered bootstrap (participants resampled with replacement).
+bootstrap:
+  n: 1000
+  seed: 20261208
+  ci: 0.95
+
+# Figures.
+key_features: [delta, theta, alpha, beta, high_beta, gamma, rel_alpha_avg, TBR, FAA,
+               spectral_entropy_avg, wavelet_entropy_avg, rms_avg, kurtosis_avg,
+               hjorth_complexity_avg, coh_alpha, theta_c, beta_c]

@@ -1,0 +1,20 @@
+check,area,result,detail
+V01,rates,PASS,"target rates in comparison tables: [80, 100, 128, 242]; reference 500 Hz"
+V02,rates,PASS,"availability table rates: [80, 100, 128, 242, 500]"
+V03,availability,PASS,370 feature x track x rate statuses; mismatches: []
+V04,definitions,PASS,"feature set equals the 37-entry CalmSync catalogue (34 per-window, 3 post-rest): 37"
+V05,unavailable,PASS,"119 unavailable cells, all metric columns empty"
+V06,unavailable,PASS,no value computed for a feature whose status is unavailable
+V07,unavailable,PASS,recording-level rows for unavailable cells: 0
+V08,statistics,PASS,"765 cells recomputed from recording means (bias, MAE, LoA, r, ρ, std bias, r_win, % change, counts); max discrepancy 1.96e-06"
+V09,classification,PASS,765 cells re-classified with an independent implementation of the pre-registered rule; mismatches: []
+V10,classification,PASS,1785 computable cells over all 7 analysis sets re-classified from their metrics; mismatches: []
+V11,counts,PASS,"recordings / participants / windows per set: primary 40/10/5699, eyes open 9/9/1217, eyes open + sub-04 10/10/1284, all windows 40/10/5760, without sub-10 36/9; problems: []"
+V12,counts,PASS,"retest recordings: 100, excluded 0"
+V12b,counts,PASS,retest files MD5-verified: 300 of 300
+V13,counts,PASS,"retest pairs (participant x condition x session): {'eyes_closed_and_tasks': 80, 'eyes_open_possible_ica': 18}"
+V14,sensitivity,PASS,"class changes re-derived: [('all_windows', 'A', 80, 'wavelet_entropy_avg', 'degraded', 'changed'), ('without_sub10', 'A', 80, 'wavelet_entropy_avg', 'degraded', 'changed'), ('eyes_open_incl_sub04', 'A', 242, 'wavelet_entropy_avg', 'degraded', 'changed')]"
+V15,test-retest,PASS,session-to-session MAE and ratios recomputed; max error 7.1e-15
+V16,sensitivity,PASS,no class changes without the CalmSync notch
+V17,corrected features,PASS,βc shift at 100 Hz predicted from γ shift: +0.0225; observed +0.0226
+V18,corrected features,PASS,θc shift equals ln θ shift − 0.595·ln δ shift at every rate and track

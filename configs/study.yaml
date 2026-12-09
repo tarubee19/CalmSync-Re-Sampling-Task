@@ -1,0 +1,52 @@
+# Study-level settings (rates, windows and reference band definitions).
+
+study:
+  title: "CalmSync EEG sampling-rate robustness study"
+  random_seed: 20261208
+  window_s: 4.0
+
+sampling_rates_hz:
+  original: 500        # ds004148 native rate
+  targets: [242, 128, 100, 80]
+  # 242 Hz is the CalmSync device rate as specified for the CalmSync device.
+
+# Derived for reference. Checked by tests/test_phase1_synthetic.py.
+window_samples:
+  500: 2000
+  242: 968
+  128: 512
+  100: 400
+  80: 320
+
+nyquist_hz:
+  500: 250
+  242: 121
+  128: 64
+  100: 50
+  80: 40
+
+# Analysis tracks (implemented in the multi-rate comparison).
+analysis_tracks:
+  original_definition:
+    description: >
+      Each feature computed exactly as defined in the CalmSync formula reference,
+      using whatever frequency content each rate supports. Shows what a device
+      at that rate would actually report.
+  common_frequency_support:
+    description: >
+      Each feature computed on a band limit that every rate supports, so that
+      differences reflect resampling itself rather than lost frequency content.
+      The common limit used is 0.5–30 Hz (see decisions.md in the experiment folder).
+
+calmsync_reference:
+  document: "CalmSync formula reference: every metric and every building block "
+  device_channels: ["Fp1", "Fp2"]
+  bands_hz:
+    delta: [0.5, 4]
+    theta: [4, 8]
+    alpha: [8, 13]
+    beta: [13, 30]
+    low_beta: [13, 20]
+    high_beta: [20, 30]
+    gamma: [30, 45]
+  total_power_hz: [0.5, 45]

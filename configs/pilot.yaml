@@ -1,0 +1,35 @@
+# Pilot subset approved on 2026-12-08: sub-01 to sub-10, session 1, all five conditions.
+# The selection is fixed (no random sampling).
+
+pilot:
+  subjects: ["sub-01", "sub-02", "sub-03", "sub-04", "sub-05",
+             "sub-06", "sub-07", "sub-08", "sub-09", "sub-10"]
+  sessions: ["ses-session1"]
+  tasks: ["eyesopen", "eyesclosed", "mathematic", "memory", "music"]
+  # Files per recording that are downloaded. The derivatives folder is never downloaded.
+  recording_suffixes: ["_eeg.vhdr", "_eeg.vmrk", "_eeg.eeg", "_eeg.json",
+                       "_channels.tsv", "_events.tsv"]
+  per_session_files: ["_electrodes.tsv"]
+  top_level_files: ["dataset_description.json", "participants.tsv",
+                    "participants.json", "README", "CHANGES"]
+
+download:
+  # Files are first brought to Colab local disk and verified there, then copied to Drive
+  # and verified again. Annex files (.eeg, .vhdr, .vmrk) come from OpenNeuro S3; git-stored
+  # text files come from the commit-verified v1.0.1 mirror (see openneuro.py).
+  scratch_dir: "/content/scratch/ds004148"
+  # The metadata mirror contains symlinks, which Google Drive cannot store: keep it on local disk.
+  mirror_dir: "/content/scratch/ds004148_metadata_1.0.1"
+  retries: 3
+
+validation:
+  # Thresholds for flags only. A flag means "inspect", not "reject".
+  flat_sd_uv: 0.5            # channel SD below this is flagged as flat
+  high_sd_uv: 200.0          # channel SD above this is flagged as very noisy
+  identical_run_samples: 50  # 0.1 s of identical consecutive values is flagged
+  duration_tolerance_s: 1.0  # allowed difference from the sidecar RecordingDuration
+  # Rank diagnostics (see src/calmsync_sr/validation.py: rank_from_spectrum).
+  rank_gap_min_ratio: 100.0          # primary: a drop of at least 100x between consecutive singular values
+  rank_floor_rel: 1.0e-4             # ... with every value below the gap under 1e-4 of the largest
+  rank_max_deficit_considered: 15    # only the smallest 15 values are searched for a gap
+  rank_rel_tol: 1.0e-6               # secondary fixed threshold, reported for reference only

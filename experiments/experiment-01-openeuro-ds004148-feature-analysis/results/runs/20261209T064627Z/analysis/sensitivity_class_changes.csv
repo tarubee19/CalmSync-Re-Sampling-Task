@@ -1,0 +1,9 @@
+sensitivity,reference,track,fs,feature,class_reference,class_sensitivity,reason_reference,reason_sensitivity
+all_windows,primary,A,80,wavelet_entropy_avg,degraded,changed,r_rec<0.9,moderate_precision;systematic_bias
+all_windows,primary,all,all,(summary),272 cells compared,1 differ,,
+no_notch,primary,all,all,(summary),272 cells compared,0 differ,,
+without_sub10,primary,A,80,wavelet_entropy_avg,degraded,changed,r_rec<0.9,moderate_precision;systematic_bias
+without_sub10,primary,all,all,(summary),272 cells compared,1 differ,,
+eyes_open_incl_sub04,eyes_open,A,242,wavelet_entropy_avg,degraded,changed,rho_rec<0.9,moderate_precision;systematic_bias
+eyes_open_incl_sub04,eyes_open,all,all,(summary),272 cells compared,1 differ,,
+eyes_open_no_notch,eyes_open,all,all,(summary),272 cells compared,0 differ,,

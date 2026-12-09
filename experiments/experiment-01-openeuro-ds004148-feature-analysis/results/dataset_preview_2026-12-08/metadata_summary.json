@@ -1,0 +1,77 @@
+{
+  "n_recordings": 900,
+  "n_subjects": 60,
+  "n_participants_tsv": 60,
+  "sessions": [
+    "ses-session1",
+    "ses-session2",
+    "ses-session3"
+  ],
+  "tasks": {
+    "eyesclosed": 180,
+    "eyesopen": 180,
+    "mathematic": 180,
+    "memory": 180,
+    "music": 180
+  },
+  "sampling_frequency_values": {
+    "500": 900
+  },
+  "n_channels_values": {
+    "61": 900
+  },
+  "distinct_channel_sets": 1,
+  "all_have_Fp1_Fp2": true,
+  "any_has_FCz_channel": false,
+  "reference_values": {
+    "FCz": 900
+  },
+  "power_line_values": {
+    "50": 900
+  },
+  "software_filters_values": {
+    "\"n/a\"": 900
+  },
+  "hardware_filters_values": {
+    "null": 900
+  },
+  "channel_units": {
+    "uV": 900
+  },
+  "recording_duration_sidecar_values": {
+    "300": 900
+  },
+  "total_eeg_gb": 32.933,
+  "recordings_shorter_than_sidecar_if_float32": [
+    {
+      "subject": "sub-28",
+      "session": "ses-session3",
+      "task": "mathematic",
+      "implied_duration_float32_s": 286.4294590163934
+    },
+    {
+      "subject": "sub-28",
+      "session": "ses-session3",
+      "task": "memory",
+      "implied_duration_float32_s": 286.83212295081967
+    },
+    {
+      "subject": "sub-28",
+      "session": "ses-session3",
+      "task": "music",
+      "implied_duration_float32_s": 286.4294590163934
+    },
+    {
+      "subject": "sub-60",
+      "session": "ses-session2",
+      "task": "mathematic",
+      "implied_duration_float32_s": 284.820868852459
+    }
+  ],
+  "licence": "CC0",
+  "dataset_doi": "doi:10.18112/openneuro.ds004148.v1.0.1",
+  "pilot_files": 315,
+  "pilot_recordings": 50,
+  "pilot_gb": 1.83,
+  "n_files_in_index": 6497
+}

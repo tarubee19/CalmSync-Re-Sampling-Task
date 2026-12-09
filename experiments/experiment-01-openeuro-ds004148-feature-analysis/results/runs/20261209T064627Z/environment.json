@@ -1,0 +1,25 @@
+{
+  "recorded_utc": "2026-12-09T06:46:27+00:00",
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "in_colab": true,
+  "random_seed": 20261208,
+  "packages": {
+    "mne": "1.13.2",
+    "numpy": "2.4.6",
+    "scipy": "1.16.3",
+    "pandas": "2.2.3",
+    "matplotlib": "3.10.0",
+    "pyyaml": "6.0.4",
+    "requests": "2.34.2",
+    "pybv": "0.8.1",
+    "tabulate": "0.9.0",
+    "pytest": "9.1.1",
+    "PyWavelets": "1.10.0"
+  },
+  "run_id": "20261209T064627Z",
+  "origin": "colab",
+  "dataset_version": "1.0.1",
+  "package_version": "phase3-r1 (2026-12-09)",
+  "install": {}
+}

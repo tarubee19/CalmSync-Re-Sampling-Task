@@ -1,0 +1,79 @@
+# Preprocessing, resampling, windowing and feature settings.
+# Every value is explained in docs/preprocessing_methodology.md. Change nothing here
+# without an entry in decisions.md (in the experiment folder).
+
+channels: ["Fp1", "Fp2"]          # CalmSync device channels; FCz online reference kept (D6)
+source_fs: 500
+
+# 1. Conditioning at the source rate (500 Hz), identical for every target rate.
+conditioning:
+  notch:        {freq_hz: 50.0, q: 30.0, zero_phase: true}               # CalmSync: notch 50 Hz, Q 30
+  highpass:     {cutoff_hz: 0.5, order: 4, type: butterworth, zero_phase: true}   # CalmSync: HP 0.5 Hz, order 4
+  lowpass_track_a: {cutoff_hz: 45.0, order: 4, type: butterworth, zero_phase: true} # CalmSync: LP 45 Hz, order 4
+  # Track B only: sharp linear-phase FIR so that every rate (down to 80 Hz) carries
+  # identical content. Not part of CalmSync; analysis tool for the common-support track.
+  lowpass_track_b: {pass_hz: 30.0, stop_hz: 32.0, atten_db: 60.0, type: fir_kaiser, zero_phase: true}
+
+# 2. Resampling (scipy.signal.resample_poly with our own anti-alias FIR).
+resampling:
+  targets_hz: [242, 128, 100, 80]
+  anti_alias:
+    passband_edge_frac: 0.8    # flat (< 0.1 dB loss) up to 0.8 x new Nyquist
+    stopband_edge_frac: 1.0    # >= atten_db at and above the new Nyquist
+    atten_db: 60.0
+
+# 3. Windows, defined in seconds so they are identical at every rate.
+windowing:
+  length_s: 4.0                # CalmSync: 4 s epochs
+  step_s: 2.0                  # CalmSync: 2 s step (model)
+  margin_s: 5.0                # windows overlapping the first/last 5 s are not used (filter edges)
+  detrend_order: 3             # CalmSync: 3rd-order polynomial removed; applied per window, per channel
+
+# 4. Spectral estimation (CalmSync).
+spectrum:
+  welch_segment_s: 1.0         # nperseg = round(fs) -> 1 Hz resolution at every rate
+  welch_window: hann           # scipy default; not specified by CalmSync
+  welch_overlap: 0.5           # scipy default; not specified by CalmSync
+  integration: trapezoid
+  inclusive_edges: true
+
+bands_hz:
+  delta: [0.5, 4]
+  theta: [4, 8]
+  alpha: [8, 13]
+  beta: [13, 30]
+  low_beta: [13, 20]
+  high_beta: [20, 30]
+  gamma: [30, 45]
+
+tracks:
+  A:
+    name: "as_defined"
+    total_hz: [0.5, 45]
+    spectral_entropy_hz: [0.5, 45]
+  B:
+    name: "common_support"
+    total_hz: [0.5, 30]
+    spectral_entropy_hz: [0.5, 30]
+    fixed_wavelet_bands_hz: [[0.5, 4], [4, 8], [8, 16], [16, 30]]
+
+wavelet:
+  family: haar
+  levels: 4                    # CalmSync: Haar, 4 levels; energy over A4 + D4..D1 (5 sets)
+
+corrected:
+  theta: {delta_coef: 0.595}                       # θc = ln θ − 0.595·ln δ
+  beta: {delta_coef: 0.120, gamma_coef: 0.713, gamma_delta_coef: 0.099}  # βc
+
+# 5. Window QC flags (computed once at 500 Hz, applied to every rate; flags, not removal).
+window_qc:
+  ptp_uv: 200.0                # peak-to-peak above this on Fp1 or Fp2 -> 'high_amplitude'
+  flat_sd_uv: 0.5              # SD below this -> 'flat'
+  identical_run_samples: 50    # >= 0.1 s identical values at 500 Hz -> 'identical_run'
+
+# 6. Recording-level frontal QC decisions.
+recording_qc:
+  exclude_if_flat: true                     # Fp1 or Fp2 flat over the recording
+  exclude_if_flagged_window_frac: 0.5       # more than half the analysis windows flagged
+  line_noise_band_hz: [49.0, 51.0]
+  line_noise_reference_hz: [40.0, 60.0]

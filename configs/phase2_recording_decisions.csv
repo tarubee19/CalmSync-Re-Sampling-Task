@@ -1,0 +1,51 @@
+recording,subject,task,condition_group,decision,reason,n_windows,n_flagged,n_high_amplitude,n_flat,n_identical_run
+sub-01_eyesclosed,sub-01,eyesclosed,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-01_eyesopen,sub-01,eyesopen,eyes_open_possible_ica,retain,no frontal issue found,144,0,0,0,0
+sub-01_mathematic,sub-01,mathematic,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-01_memory,sub-01,memory,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-01_music,sub-01,music,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-02_eyesclosed,sub-02,eyesclosed,eyes_closed_and_tasks,retain_with_window_flags,1.4% of analysis windows flagged; flags carried to all rates,144,2,2,0,0
+sub-02_eyesopen,sub-02,eyesopen,eyes_open_possible_ica,retain,no frontal issue found,144,0,0,0,0
+sub-02_mathematic,sub-02,mathematic,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-02_memory,sub-02,memory,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-02_music,sub-02,music,eyes_closed_and_tasks,retain_with_window_flags,16.0% of analysis windows flagged; flags carried to all rates,144,23,23,0,0
+sub-03_eyesclosed,sub-03,eyesclosed,eyes_closed_and_tasks,retain_with_window_flags,1.4% of analysis windows flagged; flags carried to all rates,144,2,2,0,0
+sub-03_eyesopen,sub-03,eyesopen,eyes_open_possible_ica,retain_with_window_flags,16.7% of analysis windows flagged; flags carried to all rates,144,24,24,0,0
+sub-03_mathematic,sub-03,mathematic,eyes_closed_and_tasks,retain_with_window_flags,5.6% of analysis windows flagged; flags carried to all rates,144,8,8,0,0
+sub-03_memory,sub-03,memory,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-03_music,sub-03,music,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-04_eyesclosed,sub-04,eyesclosed,eyes_closed_and_tasks,retain_with_window_flags,2.1% of analysis windows flagged; flags carried to all rates,144,3,3,0,0
+sub-04_eyesopen,sub-04,eyesopen,eyes_open_possible_ica,exclude,53% of analysis windows flagged (limit 50%),144,77,77,0,0
+sub-04_mathematic,sub-04,mathematic,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-04_memory,sub-04,memory,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-04_music,sub-04,music,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-05_eyesclosed,sub-05,eyesclosed,eyes_closed_and_tasks,retain_with_window_flags,6.2% of analysis windows flagged; flags carried to all rates,144,9,9,0,0
+sub-05_eyesopen,sub-05,eyesopen,eyes_open_possible_ica,retain_with_window_flags,1.4% of analysis windows flagged; flags carried to all rates,144,2,2,0,0
+sub-05_mathematic,sub-05,mathematic,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-05_memory,sub-05,memory,eyes_closed_and_tasks,retain_with_window_flags,2.8% of analysis windows flagged; flags carried to all rates,144,4,4,0,0
+sub-05_music,sub-05,music,eyes_closed_and_tasks,retain_with_window_flags,3.5% of analysis windows flagged; flags carried to all rates,144,5,5,0,0
+sub-06_eyesclosed,sub-06,eyesclosed,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-06_eyesopen,sub-06,eyesopen,eyes_open_possible_ica,retain_with_window_flags,35.4% of analysis windows flagged; flags carried to all rates,144,51,51,0,0
+sub-06_mathematic,sub-06,mathematic,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-06_memory,sub-06,memory,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-06_music,sub-06,music,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-07_eyesclosed,sub-07,eyesclosed,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-07_eyesopen,sub-07,eyesopen,eyes_open_possible_ica,retain,no frontal issue found,144,0,0,0,0
+sub-07_mathematic,sub-07,mathematic,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-07_memory,sub-07,memory,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-07_music,sub-07,music,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-08_eyesclosed,sub-08,eyesclosed,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-08_eyesopen,sub-08,eyesopen,eyes_open_possible_ica,retain,no frontal issue found,144,0,0,0,0
+sub-08_mathematic,sub-08,mathematic,eyes_closed_and_tasks,retain_with_window_flags,2.1% of analysis windows flagged; flags carried to all rates,144,3,3,0,0
+sub-08_memory,sub-08,memory,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-08_music,sub-08,music,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-09_eyesclosed,sub-09,eyesclosed,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-09_eyesopen,sub-09,eyesopen,eyes_open_possible_ica,retain_with_window_flags,1.4% of analysis windows flagged; flags carried to all rates,144,2,2,0,0
+sub-09_mathematic,sub-09,mathematic,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-09_memory,sub-09,memory,eyes_closed_and_tasks,retain_with_window_flags,1.4% of analysis windows flagged; flags carried to all rates,144,2,2,0,0
+sub-09_music,sub-09,music,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-10_eyesclosed,sub-10,eyesclosed,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-10_eyesopen,sub-10,eyesopen,eyes_open_possible_ica,retain,no frontal issue found,144,0,0,0,0
+sub-10_mathematic,sub-10,mathematic,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-10_memory,sub-10,memory,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0
+sub-10_music,sub-10,music,eyes_closed_and_tasks,retain,no frontal issue found,144,0,0,0,0

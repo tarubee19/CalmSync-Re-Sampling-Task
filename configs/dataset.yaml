@@ -1,0 +1,34 @@
+# Dataset definition for the CalmSync sampling-rate robustness study.
+# Every value here was checked against the dataset's own files on 2026-12-08
+# (see docs/dataset_review.md). Do not edit without recording why in docs/decisions.md.
+
+dataset:
+  id: ds004148
+  name: "A test-retest resting and cognitive state EEG dataset"
+  version: "1.0.1"
+  doi: "10.18112/openneuro.ds004148.v1.0.1"
+  licence: "CC0"
+  landing_page: "https://openneuro.org/datasets/ds004148/versions/1.0.1"
+  data_paper_doi: "10.1038/s41597-022-01607-9"
+
+sources:
+  # Official OpenNeuro GitHub mirror: metadata files plus git-annex keys
+  # (size and MD5) for every signal file. Used as the checksum reference.
+  metadata_mirror: "https://github.com/OpenNeuroDatasets/ds004148.git"
+  metadata_mirror_tag: "1.0.1"
+  metadata_mirror_commit: "f3ce98fa8e907b2498ebd359a1ea12f911a0964c"
+  # Public OpenNeuro S3 bucket, read over HTTPS without credentials.
+  file_base_url: "https://s3.amazonaws.com/openneuro.org/ds004148"
+
+# Values documented in the dataset's sidecar files. Dataset verification validates them
+# against the recording headers and the signals themselves.
+expected:
+  sampling_frequency_hz: 500
+  eeg_channel_count: 61
+  online_reference: "FCz"
+  power_line_hz: 50
+  recording_duration_s: 300
+  sessions: ["session1", "session2", "session3"]
+  tasks: ["eyesopen", "eyesclosed", "mathematic", "memory", "music"]
+  required_channels: ["Fp1", "Fp2"]
+  participants: 60

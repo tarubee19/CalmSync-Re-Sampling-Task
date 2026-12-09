@@ -1,0 +1,10 @@
+# Phase 1 requirements. numpy, scipy, pandas and matplotlib are taken from Colab unless MNE
+# needs newer ones; the versions actually used are written to runs/<run_id>/environment.json.
+mne==1.13.2
+pybv==0.8.1
+pytest==9.1.1
+tabulate>=0.9
+pyyaml>=6.0
+requests>=2.31
+PyWavelets>=1.6
+matplotlib>=3.8
