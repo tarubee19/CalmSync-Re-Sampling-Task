@@ -8,7 +8,7 @@ Each decision has a date, the decision, its rationale and its status. Superseded
 | D2 | 2026-12-08 | Pilot = sub-01 to sub-10, session 1, all five conditions (50 recordings, 315 files, 1.83 GB), frozen in `configs/pilot_manifest_v1.0.1.csv`. | Small enough to verify fully; covers every condition; fixed selection. Each run rebuilds the manifest from the mirror and stops if it differs. | Adopted |
 | D3 | 2026-12-08 | ~~Checksum reference = git-annex keys; all files from S3.~~ | — | Superseded by D14 |
 | D4 | 2026-12-08 | Rates: 500 Hz original; targets 242, 128, 100, 80 Hz. | 242 Hz is the CalmSync device rate. | Adopted |
-| D5 | 2026-12-08 | Two analysis tracks: features as defined, and features on a common frequency support. | Separates lost frequency information from resampling itself. | Adopted |
+| D5 | 2026-12-08 | Features are analysed exactly as CalmSync defines them (original frequency bands and formulas). | Keeps the experiment on the original CalmSync pipeline; definitions are never silently changed. | Adopted |
 | D6 | 2026-12-08 | Keep the FCz online reference; investigate it during dataset verification (diagnostics only) and QC; change it only with documented justification. | The device's reference is unknown; a re-reference is itself a preprocessing change. | Adopted |
 | D7 | 2026-12-08 | Hardware filtering comes from headers and published methods, not sidecars alone. | Sidecars omit HardwareFilters and the paper does not state them. | Adopted |
 | D8 | 2026-12-08 | Call session-to-session variation **test–retest variability**, not a noise floor. | It includes real state change, not only measurement noise. | Adopted |
@@ -24,7 +24,7 @@ Each decision has a date, the decision, its rationale and its status. Superseded
 | D17 | 2026-12-09 | All CalmSync filters (50 Hz notch Q 30; 0.5 Hz HP and 45 Hz LP, Butterworth 4, zero-phase) run once at 500 Hz, before resampling. | A 50 Hz notch cannot exist at 100 Hz and a 45 Hz LP cannot exist at 80 Hz; filtering at each rate would make filters differ across rates. Resampling becomes the only manipulated factor. | Adopted (the QC and preprocessing stage) |
 | D18 | 2026-12-09 | Resample with `resample_poly` and our own Kaiser anti-alias FIR: flat to 0.8 × Nyquist, ≥ 60 dB from Nyquist. | scipy's default filter is only −6 dB at Nyquist and ≈ −23 dB just above it, letting near-Nyquist content alias into the bands. | Adopted (the QC and preprocessing stage) |
 | D19 | 2026-12-09 | Windows: 4 s, 2 s step, starts 5…291 s (144 per recording), defined in seconds; per-window cubic detrend. | Identical time intervals at every rate; avoids filter edge transients; CalmSync detrend. | Adopted (the QC and preprocessing stage) |
-| D20 | 2026-12-09 | Track A computes a feature only if all its frequencies are below Nyquist, and labels values between 0.8 × Nyquist and Nyquist as attenuated. Track B restricts everything to 0.5–30 Hz using a sharp FIR at 500 Hz. | Definitions are never silently changed; Track B isolates resampling effects. | Adopted (the QC and preprocessing stage); implements D5 |
+| D20 | 2026-12-09 | Track A computes a feature only if all its frequencies are below Nyquist, and labels values between 0.8 × Nyquist and Nyquist as attenuated. | Definitions are never silently changed. | Adopted (the QC and preprocessing stage); implements D5 |
 | D21 | 2026-12-09 | QC flags windows (p-p > 200 µV, SD < 0.5 µV, ≥ 0.1 s identical values) at 500 Hz and carries them to every rate. A recording is excluded only if Fp1/Fp2 is flat or > 50 % of windows are flagged. Non-frontal flags never exclude. | Simple, documented, reproducible; keeps comparisons paired. | Adopted (the QC and preprocessing stage) |
 | D22 | 2026-12-09 | Eyes open is analysed separately from the other four conditions. | All 10 pilot eyes-open recordings, and no others, have a one-dimensional rank deficit consistent with the published ICA step. | Adopted (the QC and preprocessing stage); resolves P1 |
 
@@ -47,4 +47,3 @@ Each decision has a date, the decision, its rationale and its status. Superseded
 | --- | --- | --- |
 | P1 | ~~Analyse eyes open separately.~~ | Adopted as D22 |
 | P2 | ~~Remove 50 Hz mains before any resampling, identically at all rates.~~ | Adopted as part of D17 |
-| P3 | Track B wavelet entropy = entropy of relative power in fixed bands 0.5–4, 4–8, 8–16, 16–30 Hz (frequency-defined proxy). | Implemented and labelled as a proxy; needs confirmation of the CalmSync definition |
