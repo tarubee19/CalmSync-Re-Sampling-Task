@@ -5,7 +5,7 @@ Phase 4 runs no new experiment. It reads one completed Phase 3 run folder and
      is independent of the Phase 3 implementation, and checks the documents against the CSVs;
   2. runs small synthetic mechanism checks that test the explanations given for the features that
      change (Hjorth complexity, wavelet entropy, gamma / βc near Nyquist);
-  3. builds the final feature comparison tables (one row per CalmSync feature and track).
+  3. builds the final feature comparison tables (one row per CalmSync feature).
 
 Usage: python -m calmsync_sr.phase4 <project root> [phase3 run id]
 Outputs: experiments/experiment-01-openeuro-ds004148-feature-analysis/ (results/, figures/).
@@ -32,62 +32,44 @@ SETS_MAIN = ("primary", "eyes_open")
 # ---------------------------------------------------------------------------
 
 CATALOGUE = [
-    # key, CalmSync name, formula, Track A max frequency (Hz) or kind, Track B note, unit
-    ("delta", "δ power (avg_δ)", "Welch band power 0.5–4 Hz, mean of Fp1/Fp2", 4, "same", "µV²"),
-    ("theta", "θ power (avg_θ)", "band power 4–8 Hz, mean of Fp1/Fp2", 8, "same", "µV²"),
-    ("alpha", "α power (avg_α)", "band power 8–13 Hz, mean of Fp1/Fp2", 13, "same", "µV²"),
-    ("beta", "β power (avg_β)", "band power 13–30 Hz, mean of Fp1/Fp2", 30, "same", "µV²"),
-    ("low_beta", "low β power", "band power 13–20 Hz, mean of Fp1/Fp2", 20, "same", "µV²"),
-    ("high_beta", "high β power", "band power 20–30 Hz, mean of Fp1/Fp2", 30, "same", "µV²"),
-    ("gamma", "γ power (avg_γ)", "band power 30–45 Hz, mean of Fp1/Fp2", 45, "not defined (above 30 Hz)", "µV²"),
-    ("rel_delta", "rel_delta", "δ / total 0.5–45 Hz power, per channel then averaged", 45,
-     "substitute: total = 0.5–30 Hz", "ratio"),
-    ("rel_theta", "rel_theta", "θ / total 0.5–45 Hz power, per channel then averaged", 45,
-     "substitute: total = 0.5–30 Hz", "ratio"),
-    ("rel_alpha_avg", "rel_alpha_avg", "α / (δ+θ+α+β_low+β_high+γ), per channel then averaged", 45,
-     "substitute: total = 0.5–30 Hz (no γ)", "ratio"),
-    ("EI", "EI, engagement index", "β / (α + θ), avg powers", 30, "same", "ratio"),
-    ("TBR", "TBR, theta/beta ratio", "θ / β", 30, "same", "ratio"),
-    ("arousal", "Arousal", "β / θ = 1/TBR", 30, "same", "ratio"),
-    ("MWI", "MWI, mind-wandering index", "rel_θ / rel_α (delta in the total)", 45,
-     "substitute: relative powers on 0.5–30 Hz total", "ratio"),
-    ("fatigue", "Fatigue ratio", "(θ + α) / β", 30, "same", "ratio"),
-    ("alpha_share", "Alpha share", "α / (θ + α + β)", 30, "same", "ratio"),
-    ("theta_alpha", "Theta/alpha", "θ / α (avg absolute)", 13, "same", "ratio"),
-    ("low_high_beta", "Low/high beta", "β 13–20 / β 20–30", 30, "same", "ratio"),
-    ("high_beta_share", "High-beta share", "β 20–30 / total 0.5–45 Hz", 45,
-     "substitute: total = 0.5–30 Hz", "ratio"),
-    ("stress_index", "Stress index", "β / α", 30, "same", "ratio"),
-    ("FAA", "FAA, frontal alpha asymmetry", "ln α(Fp2) − ln α(Fp1)", 13, "same", "ln units"),
-    ("spectral_entropy_fp1", "Spectral entropy (Fp1)",
-     "Shannon entropy of normalised PSD ≤ 45 Hz / log2(#bins), Fp1", 45,
-     "substitute: bins 0.5–30 Hz", "0–1"),
-    ("spectral_entropy_avg", "Spectral entropy (avg)", "same, mean of Fp1/Fp2", 45,
-     "substitute: bins 0.5–30 Hz", "0–1"),
-    ("wavelet_entropy_fp1", "Wavelet entropy (Fp1)",
-     "Haar wavelet, 4 levels; entropy of energy over A4, D4…D1 / log2(5), Fp1", "haar",
-     "substitute: entropy of PSD energy in fixed bands 0.5–4, 4–8, 8–16, 16–30 Hz", "0–1"),
-    ("wavelet_entropy_avg", "Wavelet entropy (avg)", "same, mean of Fp1/Fp2", "haar",
-     "substitute: fixed-band energy entropy (as above)", "0–1"),
-    ("rms_avg", "RMS (rms_avg)", "√mean(x²) per channel, averaged", "signal",
-     "same formula on 0.5–30 Hz signal", "µV"),
-    ("kurtosis_avg", "Kurtosis (kurtosis_avg)", "excess 4th standardised moment, mean of Fp1/Fp2",
-     "signal", "same formula on 0.5–30 Hz signal", "unitless"),
-    ("kurtosis_fp1", "Kurtosis (kurtosis_fp1)", "same, Fp1 only", "signal",
-     "same formula on 0.5–30 Hz signal", "unitless"),
-    ("hjorth_complexity_avg", "Hjorth complexity (hjorth_complexity_avg)",
-     "mobility(dx)/mobility(x), mobility = √(var(dx)/var(x)); dx = first difference", "signal",
-     "same formula on 0.5–30 Hz signal", "unitless"),
-    ("coh_theta", "Coherence θ (coh_theta)", "magnitude-squared coherence Fp1–Fp2, mean over 4–8 Hz", 8,
-     "same", "0–1"),
-    ("coh_alpha", "Coherence α (coh_alpha)", "same, 8–13 Hz", 13, "same", "0–1"),
-    ("coh_beta", "Coherence β (coh_beta)", "same, 13–30 Hz", 30, "same", "0–1"),
-    ("theta_c", "θc, corrected theta", "ln θ − 0.595·ln δ", 8, "same", "ln units"),
-    ("beta_c", "βc, corrected beta", "ln β − 0.120·ln δ − 0.713·(ln γ − 0.099·ln δ)", 45,
-     "not defined (needs γ)", "ln units"),
-    ("res_theta", "res_theta", "θ power during post-session rest", "rest", "same", "µV²"),
-    ("rTR_theta", "rTR_theta", "θ_post / θ_baseline", "rest", "same", "ratio"),
-    ("rTR_alpha", "rTR_alpha", "α_post / α_baseline", "rest", "same", "ratio"),
+    # key, CalmSync name, formula, maximum frequency needed (Hz) or kind, unit
+    ("delta", "δ power (avg_δ)", "Welch band power 0.5–4 Hz, mean of Fp1/Fp2", 4, "µV²"),
+    ("theta", "θ power (avg_θ)", "band power 4–8 Hz, mean of Fp1/Fp2", 8, "µV²"),
+    ("alpha", "α power (avg_α)", "band power 8–13 Hz, mean of Fp1/Fp2", 13, "µV²"),
+    ("beta", "β power (avg_β)", "band power 13–30 Hz, mean of Fp1/Fp2", 30, "µV²"),
+    ("low_beta", "low β power", "band power 13–20 Hz, mean of Fp1/Fp2", 20, "µV²"),
+    ("high_beta", "high β power", "band power 20–30 Hz, mean of Fp1/Fp2", 30, "µV²"),
+    ("gamma", "γ power (avg_γ)", "band power 30–45 Hz, mean of Fp1/Fp2", 45, "µV²"),
+    ("rel_delta", "rel_delta", "δ / total 0.5–45 Hz power, per channel then averaged", 45, "ratio"),
+    ("rel_theta", "rel_theta", "θ / total 0.5–45 Hz power, per channel then averaged", 45, "ratio"),
+    ("rel_alpha_avg", "rel_alpha_avg", "α / (δ+θ+α+β_low+β_high+γ), per channel then averaged", 45, "ratio"),
+    ("EI", "EI, engagement index", "β / (α + θ), avg powers", 30, "ratio"),
+    ("TBR", "TBR, theta/beta ratio", "θ / β", 30, "ratio"),
+    ("arousal", "Arousal", "β / θ = 1/TBR", 30, "ratio"),
+    ("MWI", "MWI, mind-wandering index", "rel_θ / rel_α (delta in the total)", 45, "ratio"),
+    ("fatigue", "Fatigue ratio", "(θ + α) / β", 30, "ratio"),
+    ("alpha_share", "Alpha share", "α / (θ + α + β)", 30, "ratio"),
+    ("theta_alpha", "Theta/alpha", "θ / α (avg absolute)", 13, "ratio"),
+    ("low_high_beta", "Low/high beta", "β 13–20 / β 20–30", 30, "ratio"),
+    ("high_beta_share", "High-beta share", "β 20–30 / total 0.5–45 Hz", 45, "ratio"),
+    ("stress_index", "Stress index", "β / α", 30, "ratio"),
+    ("FAA", "FAA, frontal alpha asymmetry", "ln α(Fp2) − ln α(Fp1)", 13, "ln units"),
+    ("spectral_entropy_fp1", "Spectral entropy (Fp1)", "Shannon entropy of normalised PSD ≤ 45 Hz / log2(#bins), Fp1", 45, "0–1"),
+    ("spectral_entropy_avg", "Spectral entropy (avg)", "same, mean of Fp1/Fp2", 45, "0–1"),
+    ("wavelet_entropy_fp1", "Wavelet entropy (Fp1)", "Haar wavelet, 4 levels; entropy of energy over A4, D4…D1 / log2(5), Fp1", "haar", "0–1"),
+    ("wavelet_entropy_avg", "Wavelet entropy (avg)", "same, mean of Fp1/Fp2", "haar", "0–1"),
+    ("rms_avg", "RMS (rms_avg)", "√mean(x²) per channel, averaged", "signal", "µV"),
+    ("kurtosis_avg", "Kurtosis (kurtosis_avg)", "excess 4th standardised moment, mean of Fp1/Fp2", "signal", "unitless"),
+    ("kurtosis_fp1", "Kurtosis (kurtosis_fp1)", "same, Fp1 only", "signal", "unitless"),
+    ("hjorth_complexity_avg", "Hjorth complexity (hjorth_complexity_avg)", "mobility(dx)/mobility(x), mobility = √(var(dx)/var(x)); dx = first difference", "signal", "unitless"),
+    ("coh_theta", "Coherence θ (coh_theta)", "magnitude-squared coherence Fp1–Fp2, mean over 4–8 Hz", 8, "0–1"),
+    ("coh_alpha", "Coherence α (coh_alpha)", "same, 8–13 Hz", 13, "0–1"),
+    ("coh_beta", "Coherence β (coh_beta)", "same, 13–30 Hz", 30, "0–1"),
+    ("theta_c", "θc, corrected theta", "ln θ − 0.595·ln δ", 8, "ln units"),
+    ("beta_c", "βc, corrected beta", "ln β − 0.120·ln δ − 0.713·(ln γ − 0.099·ln δ)", 45, "ln units"),
+    ("res_theta", "res_theta", "θ power during post-session rest", "rest", "µV²"),
+    ("rTR_theta", "rTR_theta", "θ_post / θ_baseline", "rest", "ratio"),
+    ("rTR_alpha", "rTR_alpha", "α_post / α_baseline", "rest", "ratio"),
 ]
 PER_WINDOW = [c[0] for c in CATALOGUE if c[3] != "rest"]
 REST = [c[0] for c in CATALOGUE if c[3] == "rest"]
@@ -378,18 +360,16 @@ EXPLAIN = {
     "gamma": "Needs 30–45 Hz. At 100 Hz the anti-alias filter is flat only to 40 Hz, so 40–45 Hz is attenuated "
              "(about −3 % power); at 80 Hz Nyquist is 40 Hz and the band cannot be computed as defined.",
     "total45": "The definition uses the 0.5–45 Hz total (or bins up to 45 Hz). At 100 Hz the 40–45 Hz part is attenuated "
-               "(changes ≤ 0.2 %); at 80 Hz the total cannot be formed as defined. Track B uses a 0.5–30 Hz total instead.",
+               "(changes ≤ 0.2 %); at 80 Hz the total cannot be formed as defined.",
     "MWI": "rel_θ/rel_α: the shared 0.5–45 Hz total almost cancels, so the value barely moves (≤ 0.03 %), but as defined it "
-           "references the 45 Hz total and is not computable at 80 Hz. The Track B substitute (0.5–30 Hz total) is "
-           "stable at every rate.",
+           "references the 45 Hz total and is not computable at 80 Hz.",
     "FAA": "Log ratio of alpha power between channels; alpha (8–13 Hz) is far below every Nyquist limit.",
     "spectral_entropy": "Entropy over PSD bins up to 45 Hz: at 100 Hz the top bins are attenuated (−0.2 %); at 80 Hz the "
-                        "45 Hz bins do not exist, so the definition (and #bins normaliser) cannot be applied. Track B "
-                        "(bins 0.5–30 Hz) is stable at every rate.",
+                        "45 Hz bins do not exist, so the definition (and #bins normaliser) cannot be applied.",
     "wavelet": "A 4-level Haar decomposition splits 0–Nyquist into octaves, so each level covers different frequencies at "
                "each rate (A4 = 0–15.6 Hz at 500 Hz but 0–2.5 Hz at 80 Hz). At 500 Hz nearly all EEG energy sits in one "
                "or two sets, so entropy is low; at lower rates the same EEG spreads over more sets and entropy rises. "
-               "The number changes meaning, not just value. Track B replaces it with a fixed-band substitute.",
+               "The number changes meaning, not just value.",
     "rms": "Time-domain amplitude of the whole signal. The anti-alias filter removes 40–45 Hz (100 Hz) or 32–45 Hz (80 Hz) "
            "content, which carries little power, so RMS falls only slightly (−0.6 % at 80 Hz; −1.7 % eyes open).",
     "kurtosis": "Shape of the amplitude distribution, dominated by slow, large deflections (blinks, movements) that are "
@@ -417,17 +397,6 @@ EXPLAIN_KEY = {"delta": "band", "theta": "band", "alpha": "band", "beta": "band"
                "kurtosis_avg": "kurtosis", "kurtosis_fp1": "kurtosis", "hjorth_complexity_avg": "hjorth",
                "coh_theta": "coh", "coh_alpha": "coh", "coh_beta": "coh", "theta_c": "theta_c", "beta_c": "beta_c",
                "res_theta": "rest", "rTR_theta": "rest", "rTR_alpha": "rest"}
-EXPLAIN_B = {
-    "total45": "Track B substitute: total and bins restricted to 0.5–30 Hz, which every rate carries; stable everywhere.",
-    "spectral_entropy": "Track B substitute: entropy over 0.5–30 Hz bins; stable at every rate.",
-    "wavelet": "Track B substitute (not CalmSync's definition): entropy of PSD energy in fixed bands 0.5–4, 4–8, 8–16, "
-               "16–30 Hz; the bands do not move with the rate, so the value is stable.",
-    "rms": "Same formula on a 0.5–30 Hz signal, identical at every rate; stable.",
-    "kurtosis": "Same formula on a 0.5–30 Hz signal; stable.",
-    "hjorth": "Same formula on a 0.5–30 Hz signal. Bandwidth no longer differs, but the first-difference effect remains: "
-              "complexity still falls with the rate (−0.9 % at 242 Hz to −9.8 % at 80 Hz).",
-}
-
 INFO_LOSS = {
     "band": "None: needed band ≤ 30 Hz is inside the flat passband at every rate.",
     "ratio30": "None: all bands ≤ 30 Hz.",
@@ -445,10 +414,6 @@ INFO_LOSS = {
     "beta_c": "Via γ: 100 Hz attenuated; 80 Hz cannot be computed.",
     "rest": "Not applicable (no post-task rest in the dataset).",
 }
-INFO_LOSS_B = {k: "None within 0.5–30 Hz." for k in INFO_LOSS}
-INFO_LOSS_B.update({"hjorth": "None within 0.5–30 Hz; derivative approximation still changes with the rate.",
-                    "rest": INFO_LOSS["rest"], "gamma": "Not defined in Track B.", "beta_c": "Not defined in Track B."})
-
 
 def _fmt_change(feature: str, row) -> str:
     if row is None or row["class"] == "unavailable":
@@ -497,20 +462,15 @@ def final_tables(d: dict) -> dict[str, pd.DataFrame]:
     s, rec, rc = d["summary"], d["recordings"], d["retest_cmp"]
     av = d["availability"].set_index(["track", "fs", "feature"])["status"]
     rows = []
-    for key, name, formula, maxf, b_note, unit in CATALOGUE:
-        for tr in ("A", "B"):
+    for key, name, formula, maxf, unit in CATALOGUE:
+        for tr in ("A",):
             ek = EXPLAIN_KEY[key]
             r = {"track": tr, "feature_key": key, "calmsync_name": name,
-                 "definition": formula if tr == "A" or b_note == "same" else f"{formula} [Track B: {b_note}]",
-                 "track_b_definition": ("" if tr == "A" else ("same as CalmSync" if b_note == "same" else b_note)),
-                 "uses_substitute_definition": tr == "B" and b_note not in ("same",) and not b_note.startswith("not defined")
-                 and not b_note.startswith("same formula"),
+                 "definition": formula,
                  "max_frequency_needed_hz": (maxf if isinstance(maxf, int) else
                                              {"haar": "level-dependent", "signal": "whole signal", "rest": "n/a"}[maxf]),
                  "unit": unit,
                  "scale_for_agreement": "log" if key in LOG_FEATURES else "raw"}
-            if tr == "B" and isinstance(maxf, int):
-                r["max_frequency_needed_hz"] = min(maxf, 30) if key not in ("gamma", "beta_c") else "n/a"
             q = _ref_stats(rec, "primary", tr, key)
             r["ref_500hz_median"], r["ref_500hz_q1"], r["ref_500hz_q3"] = q if q else (np.nan,) * 3
             r["ref_500hz"] = (f"median {q[0]:.4g} (IQR {q[1]:.4g}–{q[2]:.4g}) {unit}" if q else "not computable")
@@ -537,16 +497,14 @@ def final_tables(d: dict) -> dict[str, pd.DataFrame]:
                 eo = s[(s.analysis_set == "eyes_open") & (s.track == tr) & (s.fs == fs) & (s.feature == key)]
                 r[f"status_eyes_open_{fs}"] = eo["class"].iloc[0] if len(eo) else "unavailable"
             r["direction"] = direction(key, cells)
-            r["information_loss"] = INFO_LOSS[ek] if tr == "A" else INFO_LOSS_B.get(ek, "None within 0.5–30 Hz.")
+            r["information_loss"] = INFO_LOSS[ek]
             sts = [r[f"status_{fs}"] for fs in RATES]
             r["status_summary"] = _summ(sts)
             r["unavailability_cause"] = _cause(key, tr, [r[f"availability_{fs}"] for fs in RATES])
-            r["explanation"] = (EXPLAIN_B.get(ek) if tr == "B" and ek in EXPLAIN_B else EXPLAIN[ek])
-            if tr == "B" and key in ("gamma", "beta_c"):
-                r["explanation"] = "Not defined in Track B: needs frequencies above 30 Hz."
+            r["explanation"] = EXPLAIN[ek]
             rows.append(r)
     full = pd.DataFrame(rows)
-    return {"final": full, "A": full[full.track == "A"], "B": full[full.track == "B"],
+    return {"final": full, "A": full[full.track == "A"],
             "summary": availability_reliability(full)}
 
 
@@ -560,8 +518,6 @@ def _summ(sts: list[str]) -> str:
 def _cause(key: str, tr: str, avs: list[str]) -> str:
     if "unavailable_no_post_task_rest" in avs:
         return "dataset: no post-task rest recorded (independent of sampling rate)"
-    if "not_defined_in_track" in avs:
-        return "track design: Track B is limited to 0.5–30 Hz"
     bad = [fs for fs, a in zip(RATES, avs) if a == "unavailable_above_nyquist"]
     return f"sampling rate: needed frequency ≥ Nyquist at {', '.join(map(str, bad))} Hz" if bad else ""
 
@@ -605,15 +561,15 @@ def change_figure(full: pd.DataFrame, out: Path) -> None:
     from .phase3_figures import CLASS_COLORS, _plt
     plt = _plt()
     feats = [c[0] for c in CATALOGUE]
-    fig, axes = plt.subplots(1, 2, figsize=(11, 12.5), sharey=True)
-    for ax, tr in zip(axes, ("A", "B")):
+    fig, axes = plt.subplots(1, 1, figsize=(6.2, 12.5))
+    for ax, tr in zip([axes], ("A",)):
         t = full[full.track == tr].set_index("feature_key").reindex(feats)
         for i, f in enumerate(feats):
             for j, fs in enumerate(RATES):
                 st = t.loc[f, f"status_{fs}"]
                 txt = t.loc[f, f"change_{fs}"]
                 if st == "unavailable":
-                    txt = {"unavailable_no_post_task_rest": "no rest data", "not_defined_in_track": "not in track"}.get(
+                    txt = {"unavailable_no_post_task_rest": "no rest data"}.get(
                         t.loc[f, f"availability_{fs}"], "> Nyquist")
                 ax.add_patch(Rectangle((j + 0.03, i + 0.06), 0.94, 0.88, color=CLASS_COLORS[st], lw=0))
                 ax.text(j + 0.5, i + 0.5, txt, ha="center", va="center", fontsize=6.8, color="#0b0b0b")
@@ -624,12 +580,10 @@ def change_figure(full: pd.DataFrame, out: Path) -> None:
         ax.tick_params(length=0)
         for sp in ax.spines.values():
             sp.set_visible(False)
-        ax.set_title("Track A: CalmSync definitions" if tr == "A" else "Track B: 0.5–30 Hz common support",
-                     loc="left", fontsize=10)
+        ax.set_title("Original CalmSync definitions", loc="left", fontsize=10)
     fig.text(0.01, -0.025, "Cell text: change of recording means vs 500 Hz (% for ratio-scale and bounded features; "
              "difference in feature units for FAA, kurtosis, θc, βc). Colour: green stable · amber changed · red degraded · "
-             "grey not computable.\nEyes closed + tasks, 40 recordings, 10 participants. Track B wavelet entropy is a "
-             "fixed-band substitute, not CalmSync's definition.", fontsize=7.5, color="#666666")
+             "grey not computable.\nEyes closed + tasks, 40 recordings, 10 participants.", fontsize=7.5, color="#666666")
     fig.suptitle("How each CalmSync feature changes when 500 Hz EEG is resampled", x=0.01, ha="left", fontsize=11)
     fig.tight_layout(rect=(0, 0, 1, 0.98))
     fig.savefig(out / "fig14_final_feature_changes.png")
@@ -639,7 +593,7 @@ def change_figure(full: pd.DataFrame, out: Path) -> None:
 def figures(d: dict, full: pd.DataFrame, out: Path) -> list[str]:
     from .phase3_figures import mae_figure
     out.mkdir(parents=True, exist_ok=True)
-    mae_figure(d["summary"], out)          # fig06 with the corrected axis label
+    mae_figure(d["summary"], out, tracks=("A",))          # fig06 with the corrected axis label
     change_figure(full, out)
     return sorted(p.name for p in out.glob("*.png"))
 
@@ -686,7 +640,7 @@ def key_numbers(d: dict) -> dict:
     k["gamma_A100_eo"] = cell("eyes_open", "A", 100, "gamma", "rel_change_pct")
     k["betac_A100"] = cell("primary", "A", 100, "beta_c", "bias")
     k["se_A100"] = cell("primary", "A", 100, "spectral_entropy_avg", "rel_change_pct")
-    for tr in "AB":
+    for tr in "A":
         for fs in RATES:
             k[f"hjorth_{tr}{fs}"] = cell("primary", tr, fs, "hjorth_complexity_avg", "rel_change_pct")
             k[f"we_{tr}{fs}"] = cell("primary", tr, fs, "wavelet_entropy_avg", "rel_change_pct")
@@ -708,8 +662,6 @@ def key_numbers(d: dict) -> dict:
     for fs in RATES:
         k[f"retest_hjorth_A{fs}"] = rc[(rc.group == "eyes_closed_and_tasks") & (rc.track == "A") & (rc.fs == fs)
                                        & (rc.feature == "hjorth_complexity_avg")].ratio_rec.iloc[0]
-    hb = rc[(rc.group == "eyes_closed_and_tasks") & (rc.track == "B") & (rc.feature == "hjorth_complexity_avg")]
-    k["retest_hjorth_B_min"], k["retest_hjorth_B_max"] = hb.ratio_rec.min(), hb.ratio_rec.max()
     we = rc[(rc.track == "A") & rc.feature.str.startswith("wavelet") & rc.ratio_rec.notna()]
     for grp, lab in (("eyes_closed_and_tasks", "ec"), ("eyes_open_possible_ica", "eo")):
         g = we[we.group == grp]
@@ -737,8 +689,6 @@ def phase3_report_claims(d: dict, text: str) -> pd.DataFrame:
          ("Hjorth A 128", k["hjorth_A128"], "−7.8", 0.05, "−7.8 % (128)"),
          ("Hjorth A 100", k["hjorth_A100"], "−12.4", 0.05, "−12.4 % (100)"),
          ("Hjorth A 80", k["hjorth_A80"], "−17.8", 0.05, "−17.8 % (80)"),
-         ("Hjorth B 242", k["hjorth_B242"], "−0.9", 0.05, "Track B −0.9 %"),
-         ("Hjorth B 80", k["hjorth_B80"], "−9.8", 0.05, "−9.8 %"),
          ("Hjorth min r", k["hjorth_min_r"], "0.969", 0.001, "r ≥ 0.969"),
          ("wavelet A 242", k["we_A242"], "61", 0.5, "rise by 61 %"),
          ("wavelet A 80", k["we_A80"], "147", 0.5, "147 % (80 Hz)"),
@@ -772,10 +722,6 @@ def final_report_claims(d: dict, text: str) -> pd.DataFrame:
          ("Hjorth A 128", k["hjorth_A128"], "−7.78", 0.005, "7.78 % at 128 Hz"),
          ("Hjorth A 100", k["hjorth_A100"], "−12.42", 0.005, "12.42 % at 100 Hz"),
          ("Hjorth A 80", k["hjorth_A80"], "−17.79", 0.005, "17.79 % at 80 Hz"),
-         ("Hjorth B 242", k["hjorth_B242"], "−0.89", 0.005, "falls of 0.89 %"),
-         ("Hjorth B 128", k["hjorth_B128"], "−3.78", 0.005, "3.78 %,"),
-         ("Hjorth B 100", k["hjorth_B100"], "−6.29", 0.005, "6.29 % and"),
-         ("Hjorth B 80", k["hjorth_B80"], "−9.78", 0.005, "9.78 % at the four rates"),
          ("Hjorth min r", k["hjorth_min_r"], "0.969", 0.001, "(r ≥ 0.969)"),
          ("wavelet A 242", k["we_A242"], "61", 0.5, "rises by 61 %, 116 %, 134 % and 147 %"),
          ("wavelet A 128", k["we_A128"], "116", 0.5, "61 %, 116 %"),
@@ -801,7 +747,7 @@ def main(root: str, run_id: str = "20261209T064627Z") -> None:
     exp = root_p / EXPERIMENT
     run_dir = exp / "results" / "runs" / run_id
     out = exp / "results"
-    for sub in ("", "track_a", "track_b", "validation"):
+    for sub in ("", "track_a", "validation"):
         (out / sub).mkdir(parents=True, exist_ok=True)
     d = load_run(run_dir)
     v = validate(d)
@@ -809,7 +755,6 @@ def main(root: str, run_id: str = "20261209T064627Z") -> None:
     t = final_tables(d)
     t["final"].to_csv(out / "feature_comparison.csv", index=False)
     t["A"].to_csv(out / "track_a" / "feature_comparison_track_a.csv", index=False)
-    t["B"].to_csv(out / "track_b" / "feature_comparison_track_b.csv", index=False)
     t["summary"].to_csv(out / "availability_reliability_summary.csv", index=False)
     cfg = yaml.safe_load((root_p / "configs" / "preprocessing.yaml").read_text(encoding="utf-8"))
     mechanism_checks(cfg).to_csv(out / "validation" / "mechanism_checks_synthetic.csv", index=False)
