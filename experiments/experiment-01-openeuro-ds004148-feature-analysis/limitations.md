@@ -3,7 +3,7 @@
 Final version, 2026-12-09. The limitations that matter most for the conclusions are:
 1, 20 and 27 (resampling is not a different device; filters run at 500 Hz), 28 (10-participant pilot),
 31 (unresolved CalmSync formula details), 5, 25 and 26 (pre-applied notch, eyes-open ICA), 8 (no post-task
-rest) and 32 (Track B substitutes). Model-level performance and real-device acquisition were not tested (33).
+rest). Model-level performance and real-device acquisition were not tested (33).
 
 ## Study design
 
@@ -65,7 +65,7 @@ rest) and 32 (Track B substitutes). Model-level performance and real-device acqu
     device signals that ds004148 lacks. Simple window flags are used instead (D21).
 22. **Several formula details are choices** (Welch window and overlap, detrend scope, coherence
     averaging, wavelet energy sets); see `methodology.md`, section 6.
-23. **Track B wavelet entropy is a proxy**, not CalmSync's definition (P3).
+23. *(Removed: no longer applicable. The number is kept so that references to later items stay valid.)*
 24. **θc and βc absolute values are not comparable with the device**, because their constants were
     fitted on device data with its own scaling; within-recording comparisons across rates remain valid.
 25. **The stored data were notch-filtered at 50 Hz before sharing**, contrary to the sidecars'
@@ -88,8 +88,7 @@ rest) and 32 (Track B substitutes). Model-level performance and real-device acqu
     artefact gating) remain unconfirmed. Absolute feature values, and Track A wavelet entropy
     especially, depend on them. The rate effects come from the processing and are expected to persist,
     but this has not been tested.
-32. **Track B substitutes are not CalmSync features.** The 0.5–30 Hz totals and the fixed-band wavelet
-    entropy (proposal P3) make features comparable across rates but change their meaning and values.
+32. *(Removed: no longer applicable. The number is kept so that references to other items stay valid.)*
 33. **Scope.** Only individual features were studied. Model predictions, model performance, CalmSync scores
     and real-device acquisition effects were not tested.
 
