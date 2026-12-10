@@ -22,22 +22,20 @@ filters, ADC and on-device filtering at its own rate are not reproduced (limitat
 * **Windows:** 144 per recording at identical start times at every rate (D19). Primary analysis
   uses windows not flagged by QC; flags are set once at 500 Hz, so every rate uses the
   same windows.
-* **Pipeline:** The QC pipeline is unchanged (D17–D21), both tracks. Track A = CalmSync definitions; Track B
-  = everything restricted to 0.5–30 Hz, with the wavelet-entropy proxy (P3). Tracks are analysed
-  and reported separately and never combined.
+* **Pipeline:** The QC pipeline is unchanged (D17–D21). Features follow the CalmSync definitions as written (original frequency bands).
 
 ## 3. Pre-experiment checks run before the comparison
 
 | Item | What is done | How it can change conclusions |
 | --- | --- | --- |
-| 50 Hz notch | Whole experiment repeated without the CalmSync notch (`no_notch` variant); notch effect at 500 Hz reported per feature; classification repeated. | If any feature × rate × track class differs between variants, it is listed. Primary stays `primary` (D23) unless the notch is shown to change a conclusion, which would be reported, not silently adopted. |
+| 50 Hz notch | Whole experiment repeated without the CalmSync notch (`no_notch` variant); notch effect at 500 Hz reported per feature; classification repeated. | If any feature × rate class differs between variants, it is listed. Primary stays `primary` (D23) unless the notch is shown to change a conclusion, which would be reported, not silently adopted. |
 | sub-10 ~30 Hz peak | Peak frequency and prominence (dB above 22–25 / 35–38 Hz flanks; Welch 4 s segments, 0.25 Hz) in every pilot recording; share of β, high β and γ power within ±1 Hz of the peak; classification repeated without sub-10. | Class changes without sub-10 are listed. |
 | sub-04 eyes open | Excluded from the primary analysis (D24). Eyes-open classification repeated including it. | Class changes are listed. |
 | Eyes open vs others | Separate groups throughout; per-condition metrics also reported. | — |
 
-## 4. Metrics (per feature × target rate × track × group)
+## 4. Metrics (per feature × target rate × group)
 
-Reference = the same windows at 500 Hz, same track, same variant.
+Reference = the same windows at 500 Hz, same variant.
 
 * **Recording level (primary unit).** Each recording contributes one value per rate: the mean of
   its windows. Reported: n recordings, n participants, mean signed difference (bias), MAE, relative
@@ -47,7 +45,7 @@ Reference = the same windows at 500 Hz, same track, same variant.
   windows. Summarised across recordings by the median (and 10th–90th percentile). Windows are not
   treated as independent observations anywhere.
 * **Participant level.** For each participant: mean bias and MAE over their recordings, median
-  within-recording r. One row per participant × feature × rate × track × group.
+  within-recording r. One row per participant × feature × rate × group.
 * **Per condition.** Recording-level metrics within each condition (n = 9–10; descriptive only).
 * **Scale.** Strictly positive ratio-scale features (band powers, relative powers, ratios, RMS,
   Hjorth complexity) are compared on the natural-log scale for r, bias, LoA and the
@@ -64,7 +62,7 @@ unchanged for eyes open and for every sensitivity analysis.
 
 | Class | Rule |
 | --- | --- |
-| **Unavailable** | Availability status is `unavailable_above_nyquist`, `not_defined_in_track` or `unavailable_no_post_task_rest` (QC rules, D20). No values are computed or filled. |
+| **Unavailable** | Availability status is `unavailable_above_nyquist` or `unavailable_no_post_task_rest` (QC rules, D20). No values are computed or filled. |
 | **Degraded** | r_rec < 0.90 **or** ρ_rec < 0.90 **or** r_win < 0.75 |
 | **Stable** | r_rec ≥ 0.95 **and** ρ_rec ≥ 0.95 **and** r_win ≥ 0.90 **and** std_bias < 0.20 **and** (log-scale features) rel_bias < 5 % |
 | **Changed** | Computable, neither degraded nor stable. The reason column says which: `systematic_bias` (std_bias ≥ 0.20 or rel_bias ≥ 5 %) and/or `moderate_precision` (precision between the two thresholds). |
@@ -102,7 +100,7 @@ Why these thresholds:
 * Sessions 2 and 3 of the same 10 participants and 5 conditions (100 recordings, 300 annex files,
   3.66 GB) are downloaded from OpenNeuro S3, verified against MD5 keys from the commit-verified
   v1.0.1 mirror (`configs/retest_manifest_v1.0.1.csv`), kept on Colab local disk, and run through
-  the identical QC rules and pipeline at 500 Hz (both tracks, primary variant). Session-1
+  the identical QC rules and pipeline at 500 Hz (primary variant). Session-1
   exclusions and QC-excluded retest recordings are left out.
 * **Session-to-session difference** = session k (2 or 3) minus session 1, same participant and
   condition, at 500 Hz. Recording level: difference of recording means. Window level: window i of
