@@ -81,7 +81,7 @@ def test_real_phase3_outputs_validate():
     v = phase4.validate(d)
     assert (v.result == "PASS").all(), v[v.result != "PASS"]
     t = phase4.final_tables(d)
-    assert len(t["final"]) == 2 * len(phase4.CATALOGUE)
+    assert len(t["final"]) == len(phase4.CATALOGUE)
     un = t["final"][t["final"].status_80 == "unavailable"]
     assert un.filter(like="pearson_80").isna().all().all()     # nothing filled
     claims = phase4.phase3_report_claims(d, (RUN / "analysis_summary.md").read_text(encoding="utf-8"))

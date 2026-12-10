@@ -92,12 +92,8 @@ change from the 500 Hz value as follows:
   or window tracking below 0.75; **changed** is in between; **unavailable** is decided by rule, and no value is
   computed or filled in.
 
-**Two tracks, never combined.**
-
-* **Track A** uses the CalmSync definitions as written (frequencies up to 45 Hz).
-* **Track B** restricts all calculations to 0.5–30 Hz, which every rate carries. Gamma and corrected beta do not
-  exist there, the relative powers, MWI, high-beta share and spectral entropy use a 0.5–30 Hz total, and
-  wavelet entropy is replaced by an entropy over four fixed frequency bands (0.5–4, 4–8, 8–16, 16–30 Hz).
+**Feature definitions.** All features are calculated with the CalmSync definitions as written (frequencies up to
+45 Hz). This analysis is labelled "Track A" in some table and file names.
 
 ## 4. Results
 
@@ -157,8 +153,7 @@ correlation with the 500 Hz values is at least 0.9998 in the primary group. At t
 and 17.79 % at 80 Hz (Track A). It still tracks the 500 Hz values closely (r ≥ 0.969), but with a systematic
 downward shift, so its value depends on the rate. The reason is that it is built from sample-to-sample
 differences, and the size of a difference between neighbouring samples depends on how far apart in time
-they are. Part of the fall is also the shorter bandwidth in Track A. Limiting the signal to 0.5–30 Hz (Track B)
-reduces it but does not remove it (falls of 0.89 %, 3.78 %, 6.29 % and 9.78 % at the four rates).
+they are. Part of the fall is also the shorter bandwidth in Track A.
 
 **3. Wavelet entropy, as defined, is not comparable across rates.** It rises by 61 %, 116 %, 134 % and 147 % at
 242, 128, 100 and 80 Hz. The definition uses four Haar wavelet levels, and each level covers a frequency range that
@@ -187,34 +182,6 @@ and wavelet entropy (above). Alpha, theta and beta power and TBR differ by 28–
 comparison puts the resampling effect in perspective; it is not a measurement noise floor, because the sessions
 also differ in real brain state.
 
-### Track B: common 0.5–30 Hz analysis (separate from Track A)
-
-Only features whose Track B result differs from Track A are shown. All other features (δ, θ, α, β, low-β and high-β powers,
-band ratios, FAA, RMS, kurtosis, coherences, θc) are stable at every rate in both tracks; see
-`results/track_b/feature_comparison_track_b.csv`.
-
-| Feature | What it measures | 500 Hz median | 242 Hz | 128 Hz | 100 Hz | 80 Hz | Interpretation |
-|---|---|---|---|---|---|---|---|
-| γ power | Power in the 30–45 Hz (gamma) band. | – | unavailable | unavailable | unavailable | unavailable | **Unavailable** (not defined in Track B) |
-| βc | Corrected beta (ln beta corrected for delta and gamma). | – | unavailable | unavailable | unavailable | unavailable | **Unavailable** (not defined in Track B) |
-| rel_delta | Delta power as a share of total 0.5–30 Hz power. | 0.544 | −0.01 % | +0.00 % | +0.00 % | +0.00 % | **Stable** |
-| rel_theta | Theta power as a share of total 0.5–30 Hz power. | 0.203 | +0.03 % | −0.01 % | −0.01 % | −0.00 % | **Stable** |
-| rel_alpha | Alpha power as a share of total 0.5–30 Hz power. | 0.116 | +0.01 % | +0.01 % | −0.00 % | −0.01 % | **Stable** |
-| MWI | Relative theta / relative alpha, with a 0.5–30 Hz total. | 2.04 | +0.03 % | −0.02 % | −0.01 % | +0.00 % | **Stable** |
-| High-beta share | High beta as a share of total 0.5–30 Hz power. | 0.0614 | +0.00 % | −0.01 % | −0.00 % | −0.01 % | **Stable** |
-| Spectral entropy | Spread of power across 0.5–30 Hz (0–1). | 0.712 | +0.01 % | +0.00 % | +0.00 % | −0.00 % | **Stable** |
-| Wavelet entropy | Substitute: spread of energy over four fixed bands, 0.5–4, 4–8, 8–16, 16–30 Hz (0–1). | 0.807 | +0.01 % | +0.00 % | −0.00 % | −0.00 % | **Stable** |
-| Hjorth complexity | Hjorth complexity: how much the signal's shape differs from a pure sine wave. | 2.68 | −0.89 % | −3.78 % | −6.29 % | −9.78 % | Stable at 242 Hz; **changed** at 128, 100, 80 Hz |
-
-**What Track B shows.** Once the signal is limited to frequencies that every rate carries, every feature that exists in Track B except
-Hjorth complexity is stable down to 80 Hz, including the relative powers, MWI, high-beta share, spectral
-entropy and the fixed-band wavelet entropy. The other Track A problems therefore come from the definitions (frequencies above
-30 Hz and rate-dependent wavelet levels), not from the resampling itself. Hjorth complexity is the exception. **Track B features are not equivalent to the original CalmSync
-features.** A 0.5–30 Hz total is a different denominator, so relative powers, MWI and spectral entropy take
-different values (for example, median rel_delta is 0.544 in Track B and 0.526 in Track A at 500 Hz), and the
-fixed-band entropy is a substitute we proposed, not a CalmSync definition. Gamma and corrected beta cannot be
-computed in Track B at all.
-
 ## 5. Conclusion and limitations
 
 **What the results tell us.** Under good anti-aliasing, most individual CalmSync features are insensitive to the
@@ -241,7 +208,7 @@ documented a choice for each (`feature_definitions.md`):
 
 1. **Welch settings and scaling** (window type, overlap, power scaling). They change absolute powers and the θc and βc constants.
 2. **Spectral entropy:** the frequency range of the bins (0 or 0.5 to 45 Hz) and the log base.
-3. **Wavelet entropy:** whether the approximation (A4) is included, and whether the fixed-band version (Track B) is acceptable as a rate-independent replacement.
+3. **Wavelet entropy:** whether the approximation (A4) is included.
 4. **Coherence:** segment length and overlap (a 4 s window holds only a few 1 s segments).
 5. **Hjorth complexity:** whether a rate-independent version (fixed bandwidth or a correction for the sampling interval) is wanted.
 6. **Post-task rest:** how res_theta, rTR_theta and rTR_alpha are defined in practice, so a suitable dataset or recording can be chosen.

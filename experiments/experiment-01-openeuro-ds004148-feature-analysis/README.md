@@ -17,10 +17,10 @@ evaluated; this is part of the broader objective described in the [main README](
 | [`feature_definitions.md`](feature_definitions.md) | Feature definitions, frequency dependence, open definition details |
 | [`qc_report.md`](qc_report.md) | Quality control of the Fp1 and Fp2 recordings |
 | [`limitations.md`](limitations.md) · [`decisions.md`](decisions.md) | Limitations; design decisions and rationale |
-| [`results/feature_comparison.csv`](results/feature_comparison.csv) | All features × tracks × rates |
-| [`results/track_a/`](results/track_a/) · [`results/track_b/`](results/track_b/) | The same table for each track |
+| [`results/feature_comparison.csv`](results/feature_comparison.csv) | All features × rates (original CalmSync definitions) |
+| [`results/track_a/`](results/track_a/) | The same table (the folder name is kept from the original run) |
 | [`results/validation/`](results/validation/) | Independent re-checks of statistics and reported numbers |
-| [`results/runs/`](results/runs/) | Archived outputs of the multi-rate run (analysis CSVs, figures, summary) |
+| [`results/runs/`](results/runs/) | Archived, unmodified outputs of the original multi-rate run (analysis CSVs, figures, summary). The run also contains an alternative frequency-restricted analysis that is not part of this experiment and is not used in any report, table or figure here |
 | [`figures/`](figures/) · [`notebooks/`](notebooks/) | Final figures; Google Colab notebooks |
 
 The dataset (1.83 GB for the pilot) is not part of the repository (`data/` is git-ignored). A 24 MB window-level file of
