@@ -32,11 +32,6 @@ analysis_tracks:
       Each feature computed exactly as defined in the CalmSync formula reference,
       using whatever frequency content each rate supports. Shows what a device
       at that rate would actually report.
-  common_frequency_support:
-    description: >
-      Each feature computed on a band limit that every rate supports, so that
-      differences reflect resampling itself rather than lost frequency content.
-      The common limit used is 0.5–30 Hz (see decisions.md in the experiment folder).
 
 calmsync_reference:
   document: "CalmSync formula reference: every metric and every building block "
