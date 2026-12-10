@@ -88,7 +88,7 @@ rate even when no band is named.
 is unaffected by a constant scale factor (derivative per sample or per second). It is *not* rate-independent,
 however: the first difference approximates the derivative with gain 2·sin(πf/fs) instead of 2πf/fs, so as fs
 falls the same EEG frequencies are weighted differently and complexity falls. The multi-rate run measured −1.9 % (242 Hz)
-to −17.8 % (80 Hz) in Track A and −0.9 % to −9.8 % in Track B (no bandwidth difference), and the same pipeline
+to −17.8 % (80 Hz), and the same pipeline
 on synthetic noise reproduces this (`results/validation/mechanism_checks_synthetic.csv`). An earlier version of this
 paragraph implied rate independence.
 
@@ -103,8 +103,7 @@ paragraph implied rate independence.
 | 80 | 20–40 | 10–20 | 5–10 | 2.5–5 | 0–2.5 |
 
 The same "4-level Haar" therefore measures different frequency ranges at each rate. As defined, wavelet
-entropy is not comparable across rates. The common-frequency-support track will need a frequency-defined
-version. That change is proposed explicitly (Track B), not made silently.
+entropy is not comparable across rates.
 
 ## Open questions about the definitions
 
