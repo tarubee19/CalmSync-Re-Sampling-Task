@@ -165,13 +165,14 @@ def bias_figure(summ: pd.DataFrame, out: Path):
     plt.close(fig)
 
 
-def mae_figure(summ: pd.DataFrame, out: Path):
+def mae_figure(summ: pd.DataFrame, out: Path, tracks=("A", "B")):
     """MAE normalised by between-recording SD (analysis scale)."""
     plt = _plt()
     s = summ[(summ.analysis_set == "primary") & (summ["class"] != "unavailable")].copy()
     s["mae_sd"] = s["mae"] / s["ref_sd_between"]
-    fig, axes = plt.subplots(1, 2, figsize=(12, 8), sharey=False)
-    for ax, tr in zip(axes, ("A", "B")):
+    fig, axes = plt.subplots(1, len(tracks), figsize=(12 if len(tracks) == 2 else 7, 8), sharey=False)
+    axes = np.atleast_1d(axes)
+    for ax, tr in zip(axes, tracks):
         t = s[s.track == tr]
         feats = [f for f in feat_order() if f in set(t.feature)]
         for fs, c in RATE_COLORS.items():
