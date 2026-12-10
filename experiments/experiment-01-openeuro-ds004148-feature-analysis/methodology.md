@@ -17,7 +17,7 @@ recording, every rate and both analysis tracks, and every step is listed below i
 | Detrend | 3rd-order polynomial removed (scope not stated) | — | Per 4 s window, per channel, after filtering and resampling |
 | Notch | 50 Hz, Q 30 | 50 Hz mains | 50 Hz, Q 30, zero-phase, at 500 Hz, before resampling |
 | High-pass | 0.5 Hz, Butterworth order 4 (phase not stated) | — | 0.5 Hz, Butterworth 4, zero-phase (`sosfiltfilt`), at 500 Hz |
-| Low-pass | 45 Hz, Butterworth order 4 | — | Track A: 45 Hz, Butterworth 4, zero-phase, at 500 Hz. Track B adds a 30 Hz FIR (below) |
+| Low-pass | 45 Hz, Butterworth order 4 | — | 45 Hz, Butterworth 4, zero-phase, at 500 Hz |
 | Artifact gate | detach > head movement > walking > EMG > blink > clean; thresholds not documented | No device motion or contact signals | Not reproduced. Windows are flagged (section 5), never removed silently |
 | Window | 4 s, 2 s step | 300 s recordings | 4 s, 2 s step, same start times at every rate; first and last 5 s unused |
 | Spectrum | Welch, 1 s segments (`nperseg = round(fs)`), trapezoid, inclusive band edges | — | As documented; Hann window and 50 % overlap (scipy defaults; not documented by CalmSync) |
@@ -30,24 +30,22 @@ For each recording (Fp1 and Fp2, µV, 500 Hz, FCz reference):
 1. **Re-verify** the raw files against the frozen v1.0.1 checksums (`configs/pilot_manifest_v1.0.1.csv`).
 2. **Notch** 50 Hz, Q = 30 (`scipy.signal.iirnotch` + `filtfilt`).
 3. **High-pass** 0.5 Hz, Butterworth order 4, zero-phase (`butter(..., output="sos")` + `sosfiltfilt`).
-4. **Low-pass** 45 Hz, Butterworth order 4, zero-phase. *(Track A output.)*
-5. *(Track B only)* **Low-pass FIR**: Kaiser, linear phase, 909 taps at 500 Hz; flat to 30 Hz
-   (−0.3 dB at 30 Hz including step 4), −6 dB at 31 Hz, ≥ 60 dB from 32 Hz; applied centred (zero delay).
-6. **Resample** to 242, 128, 100 and 80 Hz with `scipy.signal.resample_poly` and our own anti-alias
+4. **Low-pass** 45 Hz, Butterworth order 4, zero-phase.
+5. **Resample** to 242, 128, 100 and 80 Hz with `scipy.signal.resample_poly` and our own anti-alias
    FIR (section 3). The 500 Hz condition is the conditioned signal itself.
-7. **Window**: 4 s windows starting at 5, 7, …, 291 s (144 windows for a recording of approximately 300 s). Start
+6. **Window**: 4 s windows starting at 5, 7, …, 291 s (144 windows for a recording of approximately 300 s). Start
    samples are `t × fs`, which is a whole number at every rate; the code refuses otherwise.
-8. **Detrend** each window and channel with a least-squares cubic polynomial.
-9. **Features** per window (section 4).
+7. **Detrend** each window and channel with a least-squares cubic polynomial.
+8. **Features** per window (section 4).
 
-Steps 2–5 run once, at 500 Hz, so the filters are identical for every rate. A 50 Hz notch cannot be
+Steps 2–4 run once, at 500 Hz, so the filters are identical for every rate. A 50 Hz notch cannot be
 designed at 100 Hz (50 Hz is the Nyquist frequency) and a 45 Hz low-pass cannot exist at 80 Hz;
 filtering at each target rate would therefore make the filters differ between rates and confound the
 comparison. Consequence: this is not an emulation of a device that filters at its own rate (see
 `limitations.md`).
 
-No filter is applied twice: the only filters are the notch, the high-pass, the 45 Hz low-pass, the
-Track B FIR, and the anti-alias FIR inside resampling.
+No filter is applied twice: the only filters are the notch, the high-pass, the 45 Hz low-pass,
+and the anti-alias FIR inside resampling.
 
 ## 3. Resampling and anti-aliasing
 
@@ -66,14 +64,11 @@ Kaiser window, odd length and symmetric, so `resample_poly` keeps t = 0 aligned.
 passbands, ≥ 55 dB rejection of tones above Nyquist (where taking every nth sample would alias at full
 amplitude), sub-0.1 % waveform error against the analytic signal, and impulse position.
 
-## 4. Two analysis tracks
+## 4. Feature definitions
 
-* **Track A — as defined.** Every feature computed exactly as the formula reference defines it
-  (total power 0.5–45 Hz). A feature is computed only if all its frequencies are below Nyquist.
-* **Track B — common frequency support.** The same formulas restricted to 0.5–30 Hz, which every rate
-  down to 80 Hz carries unchanged. Total power is 0.5–30 Hz; gamma and βc do not exist in Track B;
-  wavelet entropy is replaced by a frequency-defined proxy (section 4.2). Differences between rates in
-  Track B are due to resampling and discretisation, not to lost frequency content.
+Every feature is computed exactly as the formula reference defines it (total power 0.5–45 Hz). A feature is
+computed only if all its frequencies are below Nyquist. This analysis is labelled "Track A" in some table and
+file names.
 
 ### 4.1 Feature availability rules
 
@@ -84,10 +79,9 @@ amplitude), sub-0.1 % waveform error against the analytic signal, and impulse po
 | bandwidth_reduced | Time-domain feature whose input bandwidth is narrower than at 500 Hz |
 | level_mapping_differs | 4-level Haar wavelet: levels cover different frequencies at each rate |
 | unavailable_above_nyquist | A needed frequency is at or above Nyquist; not computed (NaN) |
-| not_defined_in_track | Gamma and βc in Track B |
 | unavailable_no_post_task_rest | res_theta, rTR_theta, rTR_alpha (ds004148 has no post-task rest) |
 
-Track A by rate (Track B: every feature `ok` at every rate, except gamma and βc `not_defined_in_track`):
+Availability by rate:
 
 | Feature | 500 | 242 | 128 | 100 | 80 |
 | --- | --- | --- | --- | --- | --- |
@@ -107,10 +101,8 @@ The full machine-readable table is written by every run (`smoke_test/feature_ava
 
 A 4-level Haar decomposition splits the spectrum at fs/4, fs/8, fs/16 and fs/32, so the same "level"
 is a different frequency range at each rate (at 500 Hz the deepest detail is 15.6–31 Hz; at 80 Hz it
-is 2.5–5 Hz). Track A keeps the documented definition and labels every value `level_mapping_differs`:
-it describes what a device at that rate would report, not a comparable quantity. Track B uses a
-frequency-defined proxy: entropy of relative power in fixed bands 0.5–4, 4–8, 8–16 and 16–30 Hz,
-normalised by log2(4). The proxy is our construction, not CalmSync's definition (proposal P3).
+is 2.5–5 Hz). The documented definition is kept and every value is labelled `level_mapping_differs`:
+it describes what a device at that rate would report, not a comparable quantity.
 
 ## 5. Quality control
 
@@ -142,7 +134,7 @@ windows. Both use identical windows at every rate.
 | Inclusive edges | Bins at shared edges belong to both bands | As documented; trapezoid sums of adjacent bands still equal the total |
 | rel_X, high_beta_share | Ratio per channel, then averaged | Matches "rel_X … averaged over channels" |
 | EI, TBR, other ratios | Ratios of channel-averaged powers | Matches "(avg powers)" |
-| Spectral entropy bins | 1–45 Hz (Track A), 1–30 Hz (Track B), log2 | "≤ 45 Hz", 1 Hz bins at every rate |
+| Spectral entropy bins | 1–45 Hz, log2 | "≤ 45 Hz", 1 Hz bins at every rate |
 | Wavelet entropy | Energy over A4 and D4–D1 (5 sets), log2(5) | "Entropy of energy across levels" |
 | Hjorth derivative | First difference | Complexity is a ratio, independent of derivative scaling |
 | Kurtosis | Excess (Fisher), biased estimator | "4th standardised moment (excess)" |
