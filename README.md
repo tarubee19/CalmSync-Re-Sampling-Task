@@ -146,3 +146,7 @@ Experiment 1 is the first completed investigation. The next experiments will add
 including score-level and pretrained-model evaluation, subject to the available data, formulas and validated model
 implementations. Each new experiment will be added separately under `experiments/` and listed in the
 [experiment index](docs/experiment_index.md).
+
+## 8. Experiment 2: upsampling from native 160 Hz to interpolated 320 Hz
+
+Experiment 2 is a separate feature-level study. Experiment 1 reduced the rate of 500 Hz recordings; Experiment 2 asks the opposite question: how do the original CalmSync features change when native 160 Hz EEG is digitally upsampled to 320 Hz? It uses PhysioNet EEGMMIDB eyes-closed baseline recordings of 109 participants, Fp1 and Fp2 only, one analysis track and the original CalmSync definitions and frequency ranges. The 320 Hz signal is an interpolated copy of the 160 Hz recording, not a genuine 320 Hz acquisition, and the study does not validate CalmSync hardware or models. 32 of 34 computable features are classified stable; wavelet entropy (about -26 %) changed and Hjorth complexity (about +4 %) is borderline. Folder: experiments/experiment-02-physionet-eegmmidb-upsampling-160-320, with its own README, report, results, tests and reproduction steps. Experiment 1 files are unchanged.
