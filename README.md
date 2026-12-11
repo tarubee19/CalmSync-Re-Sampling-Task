@@ -147,6 +147,36 @@ including score-level and pretrained-model evaluation, subject to the available 
 implementations. Each new experiment will be added separately under `experiments/` and listed in the
 [experiment index](docs/experiment_index.md).
 
-## 8. Experiment 2: upsampling from native 160 Hz to interpolated 320 Hz
+## 8. Experiment 2: native 160 Hz EEG upsampled to 320 Hz
 
-Experiment 2 is a separate feature-level study. Experiment 1 reduced the rate of 500 Hz recordings; Experiment 2 asks the opposite question: how do the original CalmSync features change when native 160 Hz EEG is digitally upsampled to 320 Hz? It uses PhysioNet EEGMMIDB eyes-closed baseline recordings of 109 participants, Fp1 and Fp2 only, one analysis track and the original CalmSync definitions and frequency ranges. The 320 Hz signal is an interpolated copy of the 160 Hz recording, not a genuine 320 Hz acquisition, and the study does not validate CalmSync hardware or models. 32 of 34 computable features are classified stable; wavelet entropy (about -26 %) changed and Hjorth complexity (about +4 %) is borderline. Folder: experiments/experiment-02-physionet-eegmmidb-upsampling-160-320, with its own README, report, results, tests and reproduction steps. Experiment 1 files are unchanged.
+Experiment 2 is a separate feature-level study. Experiment 1 reduced the rate of 500 Hz recordings; Experiment 2 asks the opposite question: how do the original CalmSync EEG features change when native 160 Hz recordings are digitally upsampled to 320 Hz? The 320 Hz signal is an interpolated copy of the 160 Hz recording, not a genuine 320 Hz acquisition, so it adds no information. Experiment 1 is unchanged and the two pipelines are not merged.
+
+| | Experiment 1 (downsampling) | Experiment 2 (upsampling) |
+|---|---|---|
+| Question | what changes when the rate is reduced | what changes when the rate is doubled by interpolation |
+| Dataset | OpenNeuro ds004148, 500 Hz | PhysioNet EEGMMIDB v1.0.0, native 160 Hz |
+| Participants / recordings | 10 / 49 retained | 109 / 109 |
+| Channels, condition | Fp1 and Fp2, eyes closed and tasks | Fp1 and Fp2, eyes-closed baseline |
+| Rates compared | 500 Hz against 242, 128, 100, 80 Hz | 160 Hz against 320 Hz |
+| Scope | original CalmSync definitions, one analysis track, no model training | same |
+
+Results: change from the 160 Hz value, original CalmSync definitions, 109 recordings (one per participant, 2,616 paired four-second windows). Values are relative changes (%) copied from feature_metrics_recording_level.csv.
+
+| Feature | 160 Hz | 320 Hz | Change | Recording-level r | Class |
+|---|---|---|---|---|---|
+| Hjorth complexity | 2.507 | 2.618 | +4.36 % | 0.9996 | stable (close to its limits) |
+| Wavelet entropy | 0.775 | 0.583 | -25.69 % | 0.964 | changed |
+| Gamma power (30 to 45 Hz) | 49.04 | 49.02 | -0.03 % | 1.0000 | stable |
+| Alpha power | 266.08 | 266.03 | -0.02 % | 1.0000 | stable |
+
+Of the 37 catalogue features, 32 are stable, 2 are changed, 0 are degraded and 3 are unavailable. Band powers (delta to gamma) are 0.02 to 0.04 % lower at 320 Hz, a small and very consistent offset. Band ratios, relative powers, spectral entropy, RMS and coherence change by at most 0.02 %. FAA, kurtosis, corrected theta and corrected beta change by less than 0.0003 in their own units (absolute differences, not percentages).
+
+Wavelet entropy decreases by about 26 % because the same four Haar levels now span twice the frequency range, and the finest level (80 to 160 Hz) holds almost no energy after upsampling. Hjorth complexity increases by about 4.4 % in every participant. It is classified stable only narrowly, and it is classified changed in the sensitivity analysis on unflagged windows (+4.2 %, 60 recordings), so it should be treated as rate-dependent.
+
+res_theta, rTR_theta and rTR_alpha cannot be evaluated: EEGMMIDB has no rest recording after the tasks. They are blank in the CSV, not zero.
+
+Scope of the evidence. Experiment 2 compares native 160 Hz recordings with a digitally upsampled copy of themselves. It does not show that upsampling improves quality, it is not equivalent to a genuine 320 Hz acquisition, and it does not validate CalmSync hardware or pretrained models. EEGMMIDB uses a different headset and cohort from CalmSync, and the study is feature-level only (no model-level robustness).
+
+Experiment 2 documentation, all in experiments/experiment-02-physionet-eegmmidb-upsampling-160-320: [README](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/README.md) · [Full report](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/results/reports/final_report.md) · [Feature metrics CSV](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/results/csv/feature_metrics_recording_level.csv) · [All result CSVs](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/results/csv) · [Figures](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/results/figures) · [Recording manifest](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/data_manifest/recordings_manifest.csv) · [Feature definitions](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/docs/feature_definitions.md) · [Configuration](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/config/experiment.yaml)
+
+Reproducing Experiment 2 (commands run from the experiment folder, with PYTHONPATH=src:../../src): pip install numpy scipy pandas pyyaml pywavelets matplotlib pytest, then python -m upsampling_sr.run extract (downloads about 140 MB of EDF files and verifies SHA-256), python -m upsampling_sr.run analyze (metrics, sensitivity analysis, figures), python -m upsampling_sr.report (rebuilds the final report), and python -m pytest -q in tests (21 tests on synthetic data, no download needed). The raw EDF files are not stored in the repository.
