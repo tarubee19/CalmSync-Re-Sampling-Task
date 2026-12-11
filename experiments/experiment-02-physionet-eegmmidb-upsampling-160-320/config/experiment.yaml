@@ -1,0 +1,101 @@
+# Experiment 2: native 160 Hz EEG digitally upsampled to 320 Hz (one analysis, original CalmSync definitions).
+# Frozen before any real-data feature value was computed. Values inherited from Experiment 1
+# (configs/preprocessing.yaml, configs/phase3.yaml) are marked "from Experiment 1"; values chosen for
+# this dataset are marked "this dataset".
+
+experiment:
+  name: "eegmmidb_upsampling_160_320"
+  seed: 20261211                    # bootstrap resampling is the only random step
+
+dataset:
+  name: "PhysioNet EEG Motor Movement/Imagery Dataset (EEGMMIDB)"
+  version: "1.0.0"
+  base_url: "https://physionet.org/files/eegmmidb/1.0.0"
+  doi: "10.13026/C28G6P"
+  participants: [1, 109]            # S001..S109 inclusive
+  run: 2                            # R02 = baseline, eyes closed (about 60 s)
+  expected_fs: 160
+  expected_total_signals: 65        # 64 EEG + "EDF Annotations"
+  channels: ["Fp1", "Fp2"]          # EDF labels are "Fp1." and "Fp2." (trailing dot is the dataset's convention)
+  min_duration_s: 55.0              # shorter recordings are excluded and logged
+
+rates:
+  reference_hz: 160
+  upsampled_hz: 320
+  up: 2
+  down: 1
+
+# Conditioning is applied once, at the native 160 Hz rate, before upsampling (as in Experiment 1,
+# where conditioning ran once at the source rate), so both conditions carry the same filtered signal.
+conditioning:
+  notch: {freq_hz: 60.0, q: 30.0, zero_phase: true}   # this dataset: US mains 60 Hz (CalmSync uses 50 Hz; confirmed by the pilot line-noise check)
+  highpass: {cutoff_hz: 0.5, order: 4, type: butterworth, zero_phase: true}   # from Experiment 1
+  lowpass: {cutoff_hz: 45.0, order: 4, type: butterworth, zero_phase: true}   # from Experiment 1
+
+# Anti-imaging FIR used by scipy.signal.resample_poly: flat to 0.8 x original Nyquist, >= 60 dB at the original Nyquist.
+upsampling:
+  method: "scipy.signal.resample_poly"
+  passband_edge_frac_of_source_nyquist: 0.8
+  atten_db: 60.0
+  padtype: "constant"               # scipy default; edge samples are discarded by the 5 s margin
+
+windowing:
+  length_s: 4.0
+  step_s: 2.0
+  margin_s: 5.0                     # from Experiment 1: windows touching the first/last 5 s are not used
+  detrend_order: 3                  # from Experiment 1 (CalmSync: 3rd-order polynomial per window and channel)
+
+# Window QC flags are computed on the 160 Hz reference window and carried to the paired 320 Hz window.
+# Thresholds are from Experiment 1 (a different headset). A pilot diagnostic on EEGMMIDB participants 1-10 showed
+# that the median Fp1/Fp2 4 s peak-to-peak range is 90-310 uV, so the 200 uV flag marks typical recordings
+# (eye movement and drift on frontal channels), not rare artifacts. Flagging therefore does NOT remove windows or
+# recordings from the primary analysis; it is reported in the manifest and used for a sensitivity analysis on
+# unflagged windows only. Recordings are excluded only for read errors, wrong rate, too short, non-finite or flat data.
+window_qc:
+  ptp_uv: 200.0
+  flat_sd_uv: 0.5
+  identical_run_s: 0.1
+recording_qc:
+  exclude_if_flat: true
+  exclude_if_flagged_window_frac: 1.0     # > 1.0 would be needed to drop on flags alone: never. Flags are annotations.
+sensitivity:
+  min_unflagged_windows: 8                # recordings with fewer unflagged windows are left out of the sensitivity analysis only
+
+# CalmSync definitions, unchanged from Experiment 1 (original frequency bands and formulas).
+spectrum: {welch_segment_s: 1.0, welch_window: hann, welch_overlap: 0.5}
+bands_hz:
+  delta: [0.5, 4]
+  theta: [4, 8]
+  alpha: [8, 13]
+  beta: [13, 30]
+  low_beta: [13, 20]
+  high_beta: [20, 30]
+  gamma: [30, 45]
+total_hz: [0.5, 45]
+spectral_entropy_hz: [0.5, 45]
+wavelet: {family: haar, levels: 4}
+corrected:
+  theta: {delta_coef: 0.595}
+  beta: {delta_coef: 0.120, gamma_coef: 0.713, gamma_delta_coef: 0.099}
+
+# Pre-registered stability classification, reused unchanged from Experiment 1 (configs/phase3.yaml).
+# Unit of analysis: one eyes-closed recording per participant.
+classification:
+  stable:   {r_rec_min: 0.95, rho_rec_min: 0.95, r_win_min: 0.90, std_bias_max: 0.20, rel_bias_max: 0.05}
+  degraded: {r_rec_below: 0.90, rho_rec_below: 0.90, r_win_below: 0.75}
+log_scale_features: [delta, theta, alpha, beta, low_beta, high_beta, gamma,
+                     rel_delta, rel_theta, rel_alpha_avg, EI, TBR, arousal, MWI, fatigue,
+                     alpha_share, theta_alpha, low_high_beta, high_beta_share, stress_index,
+                     rms_avg, hjorth_complexity_avg]
+relative_change_features: [delta, theta, alpha, beta, low_beta, high_beta, gamma,
+                           rel_delta, rel_theta, rel_alpha_avg, EI, TBR, arousal, MWI, fatigue,
+                           alpha_share, theta_alpha, low_high_beta, high_beta_share, stress_index,
+                           rms_avg, hjorth_complexity_avg,
+                           spectral_entropy_fp1, spectral_entropy_avg,
+                           wavelet_entropy_fp1, wavelet_entropy_avg,
+                           coh_theta, coh_alpha, coh_beta]
+bootstrap: {n: 1000, ci: 0.95}
+key_features: [delta, theta, alpha, beta, high_beta, gamma, rel_alpha_avg, TBR, FAA,
+               spectral_entropy_avg, wavelet_entropy_avg, rms_avg, kurtosis_avg,
+               hjorth_complexity_avg, coh_alpha, theta_c, beta_c]
+bland_altman_features: [alpha, beta, gamma, TBR, spectral_entropy_avg, FAA]
