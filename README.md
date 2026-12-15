@@ -183,10 +183,18 @@ Reproducing Experiment 2 (commands run from the experiment folder, with PYTHONPA
 
 ## 9. Experiment 3: LSTM Focus prediction across sampling rates
 
-One small LSTM was trained on raw 160 Hz Fp1/Fp2 (PhysioNet EEGMMIDB, 64 participants after quality control) to imitate the formula-derived CalmSync Focus score, then tested unchanged on 9 held-out participants at four rates.
+**Objective.** Test whether an LSTM trained on raw 160 Hz EEG keeps its CalmSync Focus predictions when the same windows are supplied at 100, 80 and 320 Hz.
 
-| | 160 Hz | 100 Hz | 80 Hz | 320 Hz | Constant guess |
-|---|---|---|---|---|---|
-| MAE (Focus points) | 21.5 | 21.9 | 22.2 | 23.8 | 24.2 |
+**Data and input.** PhysioNet EEGMMIDB (native 160 Hz). The models receive raw Fp1 and Fp2 only; the Focus target is derived from eight engineered features and computed once from the native 160 Hz signal.
 
-The model is only slightly better than a constant guess, so this does not establish robustness or its absence. Focus labels are a formula-derived proxy, not validated ground truth. [Full report](experiments/experiment-03-focus-lstm-cross-rate/results/report.md).
+**Models.** Two LSTMs are trained independently at 160 Hz only, with the same procedure and data split:
+
+- **LSTM 1:** 2 layers, 64 hidden units (larger, deeper)
+- **LSTM 2:** 1 layer, 32 hidden units (smaller, simpler)
+
+Each model is then evaluated, without retraining, at 160, 100, 80 and 320 Hz.
+
+**Main finding.** LSTM 2 shows smaller prediction changes across sampling rates than LSTM 1. However, predictive performance is limited and only nine participants were tested, so the results do not allow a definitive conclusion about sampling-rate robustness.
+
+Details: [Experiment 3 report](experiments/experiment-03-focus-lstm-cross-rate/results/report.md) and [Experiment 3 README](experiments/experiment-03-focus-lstm-cross-rate/README.md).
+
