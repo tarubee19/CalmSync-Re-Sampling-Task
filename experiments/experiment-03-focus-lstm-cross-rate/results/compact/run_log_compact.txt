@@ -1,0 +1,60 @@
+recordings ready
+windows rebuilt
+original checkpoint reproduces its saved predictions (max difference 0.00005)
+epoch 1: train 115.575  val 101.324  val MAE 22.664
+epoch 2: train 101.866  val 97.113  val MAE 21.819
+epoch 3: train 97.137  val 96.154  val MAE 21.632
+epoch 4: train 94.384  val 99.388  val MAE 22.228
+epoch 5: train 91.694  val 95.180  val MAE 21.395
+epoch 6: train 90.142  val 98.011  val MAE 21.960
+epoch 7: train 88.949  val 96.371  val MAE 21.630
+epoch 8: train 87.740  val 104.671  val MAE 23.302
+epoch 9: train 87.197  val 106.432  val MAE 23.654
+epoch 10: train 86.805  val 104.719  val MAE 23.307
+epoch 11: train 86.808  val 113.969  val MAE 25.158
+epoch 12: train 86.240  val 104.593  val MAE 23.299
+epoch 13: train 85.381  val 101.244  val MAE 22.612
+epoch 14: train 84.396  val 103.514  val MAE 23.077
+epoch 15: train 83.214  val 101.473  val MAE 22.689
+epoch 16: train 81.915  val 107.629  val MAE 23.898
+epoch 17: train 80.731  val 114.020  val MAE 25.193
+                    MAE    RMSE  Pearson  Spearman     R2    bias  mean_abs_pred_change_vs_160  participant_MAE_mean  participant_MAE_sd  within_participant_Pearson_median
+model    rate                                                                                                                                                              
+original 160     21.545  27.065    0.329     0.332 -0.070  -4.598                        0.000                23.444              13.770                              0.548
+         100     21.915  27.416    0.346     0.333 -0.098  -4.966                        5.029                23.653              13.080                              0.536
+         80      22.171  27.862    0.342     0.327 -0.134  -5.505                        6.520                23.885              13.270                              0.480
+         320     23.821  29.330    0.257     0.239 -0.257  -6.794                        8.848                25.690              13.806                              0.511
+         median  24.220  28.480      NaN       NaN -0.185 -11.251                       16.386                24.468              10.081                                NaN
+compact  160     21.224  26.362    0.388     0.359 -0.015  -6.762                        0.000                22.829              12.341                              0.510
+         100     21.188  26.074    0.386     0.361  0.007  -4.060                        3.115                22.666              10.919                              0.509
+         80      21.124  25.983    0.385     0.364  0.014  -2.902                        4.369                22.566              10.395                              0.496
+         320     22.605  27.944    0.367     0.297 -0.141 -10.795                        4.739                24.418              13.644                              0.392
+         median  24.220  28.480      NaN       NaN -0.185 -11.251                       14.981                24.468              10.081                                NaN
+rate  compact_minus_original_MAE  ci_low  ci_high
+ 160                      -0.320  -3.447    2.244
+ 100                      -0.727  -1.986    0.236
+  80                      -1.047  -2.813    0.565
+ 320                      -1.216  -7.159    4.263
+{
+ "original": {
+  "parameters": 54849,
+  "best_epoch": 1,
+  "best_val_mae": 20.009685516357425,
+  "epochs_run": 13,
+  "checkpoint_train_mae": 21.686776872131826,
+  "checkpoint_val_mae": 20.009684475266802,
+  "last_epoch_train_loss": 75.37830289690184,
+  "last_epoch_val_loss": 108.7718505859375
+ },
+ "compact": {
+  "parameters": 6721,
+  "best_epoch": 5,
+  "best_val_mae": 21.394628524780277,
+  "epochs_run": 17,
+  "checkpoint_train_mae": 20.289471694443026,
+  "checkpoint_val_mae": 21.39462720046274,
+  "last_epoch_train_loss": 80.73074290961908,
+  "last_epoch_val_loss": 114.01962280273438
+ }
+}
+original result files unchanged: 15

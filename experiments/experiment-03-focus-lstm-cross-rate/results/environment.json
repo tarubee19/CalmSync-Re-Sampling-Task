@@ -1,0 +1,8 @@
+{
+ "python": "3.13.18",
+ "numpy": "2.4.6",
+ "scipy": "1.16.3",
+ "torch": "2.14.1+cu130",
+ "device": "Tesla T4",
+ "checkpoint_sha256": "0db456a22354813ed8de1df8f90822e7eb738abe7c441fdb1d0d1b55302e3106"
+}

@@ -1,0 +1,58 @@
+1417 EDF files present and checksum-verified
+{
+ "requested": 109,
+ "included": 64,
+ "usable_recordings": 739,
+ "candidate_windows": 44748,
+ "usable_windows": 26437,
+ "focus_mean": 49.835430774931524,
+ "focus_sd": 29.67195561050352,
+ "focus_quantiles": {
+  "0.05": 5.748376259671311,
+  "0.25": 23.483062515090058,
+  "0.5": 49.388661165307596,
+  "0.75": 76.68304398504436,
+  "0.95": 95.66054004084583
+ },
+ "median_within_participant_sd": 20.212976693566326,
+ "between_participant_sd_of_means": 19.99555137501341,
+ "split_windows": {
+  "train": 15853,
+  "val": 5733,
+  "test": 4851
+ }
+}
+epoch 1: train 110.121  val 88.352  val MAE 20.010
+epoch 2: train 95.161  val 102.372  val MAE 22.819
+epoch 3: train 90.976  val 92.999  val MAE 20.918
+epoch 4: train 89.390  val 96.577  val MAE 21.696
+epoch 5: train 88.281  val 98.408  val MAE 22.023
+epoch 6: train 84.612  val 109.914  val MAE 24.368
+epoch 7: train 81.316  val 106.439  val MAE 23.674
+epoch 8: train 79.651  val 104.287  val MAE 23.213
+epoch 9: train 79.043  val 108.892  val MAE 24.156
+epoch 10: train 77.256  val 107.027  val MAE 23.769
+epoch 11: train 76.913  val 107.325  val MAE 23.824
+epoch 12: train 78.456  val 116.034  val MAE 25.571
+epoch 13: train 75.378  val 108.772  val MAE 24.117
+                                        0       1       2       3       4
+rate                                  160     100      80     320  median
+windows                              4851    4851    4851    4851    4851
+participants                            9       9       9       9       9
+MAE                                21.545  21.915  22.171  23.821   24.22
+MAE_ci_low                         16.868  17.757  17.691  17.763  18.208
+MAE_ci_high                        28.463  28.266  28.683  31.773  31.389
+RMSE                               27.065  27.416  27.862   29.33  28.481
+Pearson                             0.329   0.346   0.342   0.257     NaN
+Spearman                            0.332   0.333   0.327   0.239     NaN
+R2                                  -0.07  -0.098  -0.134  -0.257  -0.185
+bias                               -4.598  -4.966  -5.505  -6.794 -11.251
+LoA_low                           -56.879 -57.818 -59.043 -62.723 -62.538
+LoA_high                           47.684  47.887  48.034  49.135  40.035
+dMAE_vs_160                           0.0    0.37   0.626   2.276   2.675
+dMAE_vs_160_ci_low                    0.0  -2.452  -3.107  -1.472  -3.296
+dMAE_vs_160_ci_high                   0.0   2.641    3.58   6.502   8.918
+mean_abs_pred_change_vs_160           0.0   5.029    6.52   8.848  16.386
+participant_MAE_mean               23.444  23.653  23.885   25.69  24.468
+participant_MAE_sd                  13.77   13.08   13.27  13.806  10.081
+within_participant_Pearson_median   0.548   0.536    0.48   0.511     NaN

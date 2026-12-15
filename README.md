@@ -180,3 +180,13 @@ Scope of the evidence. Experiment 2 compares native 160 Hz recordings with a dig
 Experiment 2 documentation, all in experiments/experiment-02-physionet-eegmmidb-upsampling-160-320: [README](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/README.md) · [Full report](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/results/reports/final_report.md) · [Feature metrics CSV](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/results/csv/feature_metrics_recording_level.csv) · [All result CSVs](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/results/csv) · [Figures](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/results/figures) · [Recording manifest](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/data_manifest/recordings_manifest.csv) · [Feature definitions](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/docs/feature_definitions.md) · [Configuration](experiments/experiment-02-physionet-eegmmidb-upsampling-160-320/config/experiment.yaml)
 
 Reproducing Experiment 2 (commands run from the experiment folder, with PYTHONPATH=src:../../src): pip install numpy scipy pandas pyyaml pywavelets matplotlib pytest, then python -m upsampling_sr.run extract (downloads about 140 MB of EDF files and verifies SHA-256), python -m upsampling_sr.run analyze (metrics, sensitivity analysis, figures), python -m upsampling_sr.report (rebuilds the final report), and python -m pytest -q in tests (21 tests on synthetic data, no download needed). The raw EDF files are not stored in the repository.
+
+## 9. Experiment 3: LSTM Focus prediction across sampling rates
+
+One small LSTM was trained on raw 160 Hz Fp1/Fp2 (PhysioNet EEGMMIDB, 64 participants after quality control) to imitate the formula-derived CalmSync Focus score, then tested unchanged on 9 held-out participants at four rates.
+
+| | 160 Hz | 100 Hz | 80 Hz | 320 Hz | Constant guess |
+|---|---|---|---|---|---|
+| MAE (Focus points) | 21.5 | 21.9 | 22.2 | 23.8 | 24.2 |
+
+The model is only slightly better than a constant guess, so this does not establish robustness or its absence. Focus labels are a formula-derived proxy, not validated ground truth. [Full report](experiments/experiment-03-focus-lstm-cross-rate/results/report.md).

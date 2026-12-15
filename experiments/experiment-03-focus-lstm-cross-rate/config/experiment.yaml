@@ -1,0 +1,29 @@
+seed: 20261215
+dataset:
+  name: PhysioNet EEGMMIDB v1.0.0 (doi 10.13026/C28G6P)
+  base_urls: ["https://physionet-open.s3.amazonaws.com/eegmmidb/1.0.0", "https://physionet.org/files/eegmmidb/1.0.0"]
+  participants: [1, 109]
+  baseline_run: 1                 # R01 rest, eyes open (matches the eyes-open task runs)
+  task_runs: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]   # EEG only; motor task labels are never used
+  channels: [Fp1, Fp2]
+  native_fs: 160
+rates: [160, 100, 80, 320]
+filters:                          # applied once, zero-phase, at 160 Hz, before any resampling
+  notch_hz: [50.0, 60.0]          # 50: CalmSync reference; 60: mains at the recording site
+  notch_q: 30.0
+  highpass_hz: 0.5
+  lowpass_hz: 45.0
+  order: 4
+windowing: {length_s: 4.0, step_s: 2.0, margin_s: 2.0, detrend_order: 3}
+qc: {ptp_uv: 400.0, flat_sd_uv: 0.5, identical_run_s: 0.1, min_baseline_windows: 10, min_task_windows: 20}
+downsample: {passband_edge_frac: 0.8, stopband_edge_frac: 1.0, atten_db: 60.0}
+upsample: {passband_edge_frac_of_source_nyquist: 0.8, atten_db: 60.0, padtype: constant}
+spectrum: {welch_segment_s: 1.0, welch_window: hann, welch_overlap: 0.5}
+bands_hz: {delta: [0.5, 4], theta: [4, 8], alpha: [8, 13], beta: [13, 30], low_beta: [13, 20], high_beta: [20, 30], gamma: [30, 45]}
+total_hz: [0.5, 45]
+wavelet: {family: haar, levels: 4}
+corrected: {theta: {delta_coef: 0.595}, beta: {delta_coef: 0.120, gamma_coef: 0.713, gamma_delta_coef: 0.099}}
+split: {train: 0.70, val: 0.15}   # test = remainder, by participant
+model: {hidden: 64, layers: 2, dropout: 0.2, head: 32}
+train: {batch: 128, lr: 0.001, weight_decay: 0.0001, max_epochs: 80, patience: 12, huber_delta: 5.0, grad_clip: 1.0}
+bootstrap: {n: 2000}

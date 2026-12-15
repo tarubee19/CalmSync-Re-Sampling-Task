@@ -1,0 +1,22 @@
+{
+ "original": {
+  "parameters": 54849,
+  "best_epoch": 1,
+  "best_val_mae": 20.009685516357425,
+  "epochs_run": 13,
+  "checkpoint_train_mae": 21.686776872131826,
+  "checkpoint_val_mae": 20.009684475266802,
+  "last_epoch_train_loss": 75.37830289690184,
+  "last_epoch_val_loss": 108.7718505859375
+ },
+ "compact": {
+  "parameters": 6721,
+  "best_epoch": 5,
+  "best_val_mae": 21.394628524780277,
+  "epochs_run": 17,
+  "checkpoint_train_mae": 20.289471694443026,
+  "checkpoint_val_mae": 21.39462720046274,
+  "last_epoch_train_loss": 80.73074290961908,
+  "last_epoch_val_loss": 114.01962280273438
+ }
+}

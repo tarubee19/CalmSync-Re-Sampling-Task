@@ -1,0 +1,110 @@
+participant,status,reason,baseline_windows,task_windows,zero_mad_features,split
+S001,included,,12,312,,train
+S002,included,,12,584,,train
+S003,excluded,only 0 clean baseline windows,0,0,,
+S004,included,,14,254,,train
+S005,included,,27,631,,val
+S006,excluded,only 5 clean baseline windows,5,0,,
+S007,excluded,only 2 clean baseline windows,2,0,,
+S008,excluded,only 6 clean baseline windows,6,0,,
+S009,excluded,only 0 clean baseline windows,0,0,,
+S010,included,,13,328,,train
+S011,included,,20,678,,train
+S012,included,,13,30,,train
+S013,excluded,only 9 clean baseline windows,9,0,,
+S014,included,,21,489,,train
+S015,included,,24,303,,train
+S016,included,,27,118,,train
+S017,included,,22,70,,train
+S018,excluded,only 0 clean baseline windows,0,0,,
+S019,included,,13,143,,train
+S020,included,,24,696,,train
+S021,included,,18,451,,train
+S022,excluded,only 0 clean baseline windows,0,0,,
+S023,excluded,only 4 clean baseline windows,4,0,,
+S024,excluded,only 1 clean baseline windows,1,0,,
+S025,included,,19,696,,train
+S026,excluded,only 6 clean baseline windows,6,0,,
+S027,excluded,only 9 clean baseline windows,9,0,,
+S028,excluded,only 7 clean baseline windows,7,0,,
+S029,included,,23,708,,val
+S030,excluded,only 9 clean baseline windows,9,0,,
+S031,included,,12,347,,train
+S032,included,,17,52,,train
+S033,included,,10,32,,val
+S034,included,,23,697,,train
+S035,included,,13,429,,train
+S036,excluded,only 4 clean baseline windows,4,0,,
+S037,included,,24,697,,train
+S038,included,,25,633,,test
+S039,excluded,only 4 clean baseline windows,4,0,,
+S040,included,,19,573,,test
+S041,included,,17,700,,val
+S042,included,,21,696,,test
+S043,excluded,only 7 clean baseline windows,7,0,,
+S044,excluded,only 1 clean baseline windows,1,0,,
+S045,included,,14,132,,train
+S046,excluded,only 5 clean baseline windows,5,0,,
+S047,included,,11,696,,test
+S048,included,,20,178,,train
+S049,excluded,only 3 clean baseline windows,3,0,,
+S050,included,,18,678,,val
+S051,included,,14,702,,test
+S052,included,,19,294,,train
+S053,excluded,only 0 clean baseline windows,0,0,,
+S054,excluded,only 2 clean baseline windows,2,0,,
+S055,excluded,only 2 clean baseline windows,2,0,,
+S056,included,,22,73,,train
+S057,included,,27,461,,train
+S058,included,,25,564,,test
+S059,included,,12,385,,train
+S060,excluded,only 7 clean baseline windows,7,0,,
+S061,excluded,only 3 clean baseline windows,3,0,,
+S062,included,,16,104,,train
+S063,included,,18,351,,val
+S064,excluded,only 5 clean baseline windows,5,0,,
+S065,included,,12,209,,train
+S066,included,,14,312,,train
+S067,included,,27,696,,train
+S068,included,,18,216,,train
+S069,excluded,only 3 clean baseline windows,3,0,,
+S070,included,,15,234,,train
+S071,excluded,only 8 clean baseline windows,8,0,,
+S072,included,,14,697,,val
+S073,excluded,only 4 clean baseline windows,4,0,,
+S074,included,,27,697,,val
+S075,excluded,only 0 clean baseline windows,0,0,,
+S076,included,,13,696,,train
+S077,excluded,only 7 clean baseline windows,7,0,,
+S078,excluded,only 4 clean baseline windows,4,0,,
+S079,included,,27,533,,train
+S080,included,,27,247,,test
+S081,excluded,only 0 clean baseline windows,0,0,,
+S082,included,,22,468,,train
+S083,included,,27,113,,train
+S084,included,,24,301,,test
+S085,excluded,only 6 clean baseline windows,6,0,,
+S086,included,,15,196,,train
+S087,included,,17,576,,train
+S088,excluded,only 6 clean baseline windows,6,0,,
+S089,included,,27,725,,train
+S090,excluded,only 0 clean baseline windows,0,0,,
+S091,excluded,only 0 clean baseline windows,0,0,,
+S092,excluded,only 0 usable task windows,12,0,,
+S093,included,,19,499,,train
+S094,included,,14,77,,train
+S095,included,,13,263,,train
+S096,excluded,only 0 clean baseline windows,0,0,,
+S097,excluded,only 0 clean baseline windows,0,0,,
+S098,included,,27,696,,val
+S099,included,,20,164,,train
+S100,excluded,only 0 usable task windows,23,0,,
+S101,included,,27,543,,val
+S102,included,,25,697,,train
+S103,excluded,only 8 clean baseline windows,8,0,,
+S104,included,,13,117,,train
+S105,included,,14,61,,train
+S106,excluded,only 5 clean baseline windows,5,0,,
+S107,included,,25,439,,test
+S108,excluded,only 2 clean baseline windows,2,0,,
+S109,excluded,only 2 clean baseline windows,2,0,,
