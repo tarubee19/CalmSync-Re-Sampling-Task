@@ -17,7 +17,7 @@ silently give different outputs on different devices.
 
 ## 2. Research scope and planned investigation
 
-The research roadmap has four stages. **Only Experiment 1 (Section 3), which covers stage 2, has been completed.** The other stages are planned and have not been performed.
+The research roadmap has four stages. **Experiment 1 (Section 3) covers stage 2. Experiments 2–4 (Sections 8–10) are follow-up studies on PhysioNet EEG: upsampling, LSTM Focus prediction across sampling rates, and calibrated comparison of published EEG models.** The other roadmap stages are planned and have not been performed.
 
 | Stage | Investigation | Status |
 |---|---|---|
