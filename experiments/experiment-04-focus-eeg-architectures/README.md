@@ -1,56 +1,77 @@
-# Experiment 4 – Calibrated EEG architectures for CalmSync Focus
+# Experiment 4: do published EEG models beat the LSTM, once the band has a calibration?
 
-**Question.** The CalmSync band is worn by seated people and will have a short calibration. With that calibration
-(the participant's own resting EEG), do published EEG networks (EEGNet, ShallowFBCSPNet, Deep4Net) predict Focus
-better than the Experiment 3 LSTMs, and does a frozen 160 Hz model survive 100 / 80 / 320 Hz input?
+## 1. Objective (in simple terms)
 
-Experiments 1–3 are untouched. Data, preprocessing, QC, windows, Focus labels (formula-derived, relative to each
-participant's resting recording), the 45/10/9 participant split and the sampling-rate conversion are all inherited
-from Experiment 3. `run.py` asserts that every Experiment 3 result file is byte-identical before and after.
+Experiment 3 used an LSTM that had no calibration and its error was high (about 21 Focus points, against 24 for guessing). But the CalmSync band is worn by **seated people and will start with a short resting calibration**. So this experiment asks two questions:
 
-## Method (calibrated, "B2")
-Every model is a shared *trunk* wrapped in the same `PairedNet`:
+1. If the model is shown the wearer's own calm resting EEG first, how much better does it predict Focus?
+2. Do well-known EEG networks (EEGNet, ShallowFBCSPNet, Deep4Net) do better than the LSTMs from Experiment 3? And if a model is trained on 160 Hz EEG, does it still work when given 100, 80 or 320 Hz EEG, with no retraining?
 
-- the trunk embeds the task window and the participant's resting calibration windows (embedding size 8);
-- head input = [task embedding, task embedding − mean calibration embedding] → Linear(16,16) → ReLU → Linear(16,1) → `100·sigmoid`;
-- training: 8 random resting windows per participant per step; evaluation: all clean resting windows (median 18, range 10–27);
-- trunks: EEGNet, ShallowFBCSPNet and Deep4Net (Braindecode 2.1.0, length-agnostic head), plus the Experiment 3 LSTM1 (2×64) and LSTM2 (1×32) bodies;
-- Deep4Net needs ≥ 441 samples, so it is a 160 Hz benchmark only.
+Only the calibrated setting is reported here, because it matches the product. Experiments 1–3 are untouched (the code checks that every Experiment 3 result file is unchanged).
 
-Training recipe is identical to Experiment 3 (Adam, weight decay 1e-4, Huber δ=5, batch 128, ≤ 80 epochs, patience 12, early stopping on validation MAE).
-Learning rate ∈ {1e-3, 3e-4, 1e-4} picked on seed 20261215; two more seeds (20261216/7) at the chosen rate.
+## 2. How it works
 
-## Protocol
-1. `prepare` – rebuild the windows and checks from raw EEGMMIDB (identical to Experiment 3).
-2. `b2` – train every architecture / learning rate / seed on the 45 training participants.
-3. `select` – choose using **validation (10 participants) only**. "Meaningful improvement" = mean val MAE ≥ 1.0 lower than the best LSTM, paired participant-bootstrap 95 % CI excluding zero, and Pearson not lower. The cross-rate model is the lowest-validation-MAE model among EEGNet, ShallowFBCSPNet, LSTM1, LSTM2.
-4. `final` – evaluate each primary-seed checkpoint once on the 9 test participants, at 160 / 100 / 80 / 320 Hz with the frozen 160 Hz weights. Test windows raise `PermissionError` unless explicitly unlocked.
-5. `report` – write `results/report_b2.md`.
+- **Data, windows, Focus labels and the 45 / 10 / 9 participant split** are exactly Experiment 3's. Models see only the raw two EEG channels (Fp1, Fp2).
+- **Calibration.** For each person, their resting recording (about 10–27 clean windows) is passed through the same network as the task window. The network then looks at the *difference* between "this window" and "this person's resting state" and outputs Focus (0–100). This is the "B2" method in the code and notebook.
+- **Models compared** (all use the same calibration method and the same training recipe as Experiment 3):
 
-## Results (3-seed mean on validation, single evaluation on test)
-| Model | Params | Val MAE | Val Pearson | Test MAE 160 | 100 | 80 | 320 Hz |
-|---|---|---|---|---|---|---|---|
-| B2 LSTM1 (selected) | 52,009 | 13.78 | 0.781 | 12.0 | 15.0 | 16.9 | 16.9 |
-| B2 ShallowFBCSPNet | 4,937 | 14.11 | 0.749 | 11.3 | 14.5 | 16.3 | 18.0 |
-| B2 EEGNet | 1,561 | 14.77 | 0.755 | 13.2 | 14.4 | 16.0 | 19.1 |
-| B2 LSTM2 | 5,417 | 14.93 | 0.729 | 13.4 | 15.9 | 17.6 | 18.1 |
-| B2 Deep4Net | 266,672 | 15.73 | 0.716 | 13.5 | – | – | – |
+| Model | What it is | Parameters |
+|---|---|---|
+| LSTM 1 | Experiment 3's larger LSTM (2 layers × 64) | 52,009 |
+| LSTM 2 | Experiment 3's smaller LSTM (1 layer × 32) | 5,417 |
+| EEGNet | Small published EEG convolution network | 1,561 |
+| ShallowFBCSPNet | Published EEG network that mimics band-power features | 4,937 |
+| Deep4Net | Larger published network. Needs longer windows, so 160 Hz only | 266,672 |
 
-Constant (median) predictor on test: MAE 24.2.
+- **Fair selection.** Models were chosen on the 10 **validation** participants only. Three learning rates were tried, then three random seeds per model. The 9 **test** participants were used once, after selection, and only to describe results. A new model counts as a "meaningful improvement" only if it is at least 1 point better, the paired bootstrap interval excludes zero, and its correlation is not lower.
 
-**Conclusion.** Calibration roughly halves the error versus the constant predictor. No published architecture is
-meaningfully better than the calibrated LSTM on validation (all paired MAE differences vs LSTM1 are +1.8 to +2.3 with
-confidence intervals containing 0), so the validation-selected cross-rate model is **B2 LSTM1**. A frozen 160 Hz model
-loses about 3–5 MAE points at 100/80 Hz and is worst at 320 Hz; EEGNet is the most stable at the lower rates.
-Test numbers are descriptive only and were not used for any decision.
+## 3. Key findings
 
-## Limitations
-- Labels are formula-derived from the same kind of resting recording used for calibration, so this measures agreement with the formula, not clinical focus.
-- 10 validation and 9 test participants: differences of 1–2 MAE points are within noise.
-- EEGMMIDB tasks include real movement; CalmSync users are seated. A shorter-than-dataset calibration was not tested.
-- Convolution kernel sizes are in samples, so they change meaning with the sampling rate; only three learning rates were tried.
+**Validation (160 Hz, average of 3 seeds; lower MAE is better):**
 
-## Run
+| Model | Validation MAE | Correlation | Better than LSTM 1? |
+|---|---|---|---|
+| LSTM 1 | 13.78 | 0.781 | (reference) |
+| ShallowFBCSPNet | 14.11 | 0.749 | No |
+| EEGNet | 14.77 | 0.755 | No |
+| LSTM 2 | 14.93 | 0.729 | No |
+| Deep4Net | 15.73 | 0.716 | No |
+
+**Test (9 new participants), MAE in Focus points. Models trained at 160 Hz only and run unchanged at the other rates (a constant guess scores 24.22):**
+
+| Model | 160 Hz | 100 Hz | 80 Hz | 320 Hz |
+|---|---|---|---|---|
+| LSTM 1 (selected on validation) | 12.0 | 15.0 | 16.9 | 16.9 |
+| ShallowFBCSPNet | 11.3 | 14.5 | 16.3 | 18.0 |
+| EEGNet | 13.2 | 14.4 | 16.0 | 19.1 |
+| LSTM 2 | 13.4 | 15.9 | 17.6 | 18.1 |
+| Deep4Net | 13.5 | – | – | – |
+
+- **Calibration helps a lot.** Error roughly halves compared with guessing (about 12–13 versus 24.2) and is far below the 21 of the uncalibrated Experiment 3 LSTM.
+- **No published network clearly beats the LSTM.** On validation every other model is 1.8–2.3 points *worse* than LSTM 1, and all intervals include zero, so these are ties, not wins. LSTM 1 was selected for the sampling-rate test.
+- **Sampling rate still matters.** Without retraining, error rises by about 3 points at 100 Hz, 4–5 at 80 Hz and 5–7 at 320 Hz. EEGNet changes least at 100 and 80 Hz; 320 Hz is worst for most models.
+
+## 4. Limitations
+
+Focus is a formula-derived score, not a medical or clinical truth, and the calibration recording is the same kind of recording that defines the label, so this measures agreement with the formula. Only 10 validation and 9 test participants: gaps of 1–2 points are within noise. The dataset includes some real movement; CalmSync users are seated, and a shorter calibration was not tested. Only the 160 Hz model was trained; 320 Hz is interpolation and 80 Hz cannot hold frequencies above 40 Hz. Only three learning rates were tried. Full list: [report, section 4](results/report.md).
+
+## 5. Reproducibility
+
+| Content | Location |
+|---|---|
+| Full report with all tables | [`results/report.md`](results/report.md) |
+| Configuration | [`config/experiment.yaml`](config/experiment.yaml) |
+| Code | [`src/focus_eeg/`](src/focus_eeg) (`b2.py` is the pipeline, `models.py` the networks) |
+| Tests (13) | [`tests/`](tests) |
+| Validation selection | [`results/selection_b2.json`](results/selection_b2.json), [`results/validation_all_runs.csv`](results/validation_all_runs.csv) |
+| Test metrics, predictions, figures per model | [`results/final_b2/`](results/final_b2) (all models: `all_models_test_metrics.csv`; figures in each model's `figures/`) |
+| Every training run (checkpoint, history, validation predictions) | [`results/runs/`](results/runs) |
+| Provenance (data checks, environment, log, resolved config) | [`results/`](results) |
+| Colab notebook | [`notebooks/run_on_colab.ipynb`](notebooks/run_on_colab.ipynb) |
+
+The notebook was written after the run and not re-executed in this exact form. The EEG recordings are downloaded from PhysioNet and are not stored in the repository.
+
+## 6. Running it
 ```bash
 pip install -r ../../requirements.txt braindecode==2.1.0
 cd experiments/experiment-04-focus-eeg-architectures
@@ -59,14 +80,6 @@ cd tests && PYTHONPATH=../src python -m pytest -q .
 ```
 `notebooks/run_on_colab.ipynb` does this on a Colab GPU and saves to Drive. Runs are idempotent: re-running resumes.
 
-## Files
-| Path | Content |
-|---|---|
-| `config/experiment.yaml` | the only Experiment 4 settings |
-| `src/focus_eeg/` | `data`, `models`, `train`, `stats`, `b2` (pipeline), `report_b2`, `run` (CLI) |
-| `tests/` | unit and end-to-end tests |
-| `results/report_b2.md` | final report |
-| `results/selection_b2.json`, `validation_all_runs.csv` | validation selection |
-| `results/final_b2/` | test metrics, predictions, figures, frozen checkpoint info |
-| `results/runs/` | per-run checkpoints, histories, validation predictions |
-| `results/data_checks.json`, `baseline_window_check.csv`, `environment.json`, `config_resolved.yaml`, `exp4_log.txt` | provenance |
+## 7. Pipeline steps
+
+`prepare` (rebuild windows and checks) → `b2` (train every model, learning rate and seed) → `select` (validation only) → `final` (one test evaluation at 160/100/80/320 Hz) → `report` (writes `results/report.md`). `all` runs the five in order; finished runs are reused, so an interrupted job can be restarted.

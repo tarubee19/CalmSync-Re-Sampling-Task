@@ -1,6 +1,6 @@
 # Experiment 4: calibrated (B2) comparison of EEG models for CalmSync Focus
 
-This report covers only the calibrated setting, which matches the product: the band records a short calm resting calibration, and every later 4 s window is scored against it. Uncalibrated results are kept in `report.md` and are not discussed here. All numbers are generated from the CSV/JSON files in this folder.
+This report covers only the calibrated setting, which matches the product: the band records a short calm resting calibration, and every later 4 s window is scored against it. All numbers are generated from the CSV/JSON files in this folder.
 
 ## 1. Setup
 
@@ -17,7 +17,7 @@ This report covers only the calibrated setting, which matches the product: the b
 |---|---|---|---|---|---|---|---|---|---|
 | LSTM1 | 0.001 | 3 | 52009 | 13.778 | 0.661 | 17.866 | 0.781 | 0.587 | True |
 | ShallowFBCSPNet | 0.001 | 3 | 4937 | 14.109 | 0.957 | 18.723 | 0.749 | 0.546 | True |
-| EEGNet | 0.000 | 3 | 1561 | 14.773 | 0.280 | 18.979 | 0.755 | 0.536 | True |
+| EEGNet | 0.0003 | 3 | 1561 | 14.773 | 0.280 | 18.979 | 0.755 | 0.536 | True |
 | LSTM2 | 0.001 | 3 | 5417 | 14.928 | 0.248 | 19.560 | 0.729 | 0.508 | True |
 | Deep4Net | 0.001 | 3 | 266672 | 15.731 | 0.806 | 20.196 | 0.716 | 0.474 | False |
 

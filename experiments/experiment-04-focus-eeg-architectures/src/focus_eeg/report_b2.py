@@ -1,4 +1,4 @@
-"""results/report_b2.md: the calibrated (B2) comparison only. Numbers are read from saved CSV/JSON files."""
+"""results/report.md: the calibrated (B2) comparison only. Numbers are read from saved CSV/JSON files."""
 from __future__ import annotations
 
 import json
@@ -43,7 +43,7 @@ def write(out: Path, cfg: dict, exp3: Path) -> Path:
       f"- Data checks: rebuilt windows reproduce the stored features (max relative difference {max(chk['feature_fidelity'].values()):.1e}); resting window counts and medians "
       f"match Experiment 3 for all {chk['baseline_participants']} participants.\n")
     a("## 2. Validation (160 Hz; the only basis for selection)\n")
-    t = pd.DataFrame(sel["candidates"])
+    t = pd.DataFrame(sel["candidates"]); t["lr"] = t["lr"].map("{:g}".format)
     a(md(t[["arch", "lr", "seeds", "parameters", "mean_val_MAE", "sd_val_MAE", "mean_val_RMSE", "mean_val_Pearson", "mean_val_R2", "cross_rate_eligible"]], "{:.3f}"))
     a("\nMean and standard deviation are over seeds. Per-run values: `validation_all_runs.csv`.\n")
     a(f"\nReference for the improvement rule: {ref['model']} (mean validation MAE {ref['mean_val_MAE']:.2f}), the better calibrated LSTM. "
@@ -74,6 +74,6 @@ def write(out: Path, cfg: dict, exp3: Path) -> Path:
       "- The calibration in this dataset is about a minute of eyes-open rest; the model is not validated for shorter or noisier calibrations.\n"
       "- Only the 160 Hz model was trained; other rates are tested frozen. Kernel sizes are in samples, so their duration changes with rate; 320 Hz is interpolation; 80 Hz cannot represent frequencies above 40 Hz.\n"
       "- Hyper-parameter search is small (three learning rates); validation-based selection is optimistic for every candidate alike.\n")
-    p = out / "report_b2.md"
+    p = out / "report.md"
     p.write_text("\n".join(L))
     return p
