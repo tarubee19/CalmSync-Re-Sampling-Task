@@ -1,0 +1,17 @@
+# Experiment 4: calibrated (B2) comparison of published EEG architectures for CalmSync Focus.
+# Everything about data, preprocessing, QC, windows, labels, split and rates is INHERITED unchanged from Experiment 3
+# (../experiment-03-focus-lstm-cross-rate/config/experiment.yaml). Only the keys below are new.
+inherit: ../../experiment-03-focus-lstm-cross-rate/config/experiment.yaml
+exp3_results: ../../experiment-03-focus-lstm-cross-rate/results   # read-only: labels, manifest, split, LSTM checkpoints
+seed: 20261215                   # primary seed (same as Experiment 3)
+extra_seeds: [20261216, 20261217]   # run at each architecture's best learning rate
+paired: {embed_dim: 8, k_baseline: 8, head_hidden: 16}   # B2: shared published trunk -> embedding, head on [task, task - baseline]
+selection:
+  min_improvement_mae: 1.0        # Focus points; mean over seeds
+  bootstrap_n: 2000               # participant-level paired bootstrap on validation
+
+# ---- calibrated (B2) comparison: every model is given the participant's resting calibration windows the same way ----
+b2:
+  archs: [EEGNet, ShallowFBCSPNet, LSTM1, LSTM2, Deep4Net]   # LSTM1/LSTM2 = Experiment 3 LSTM bodies as the B2 trunk
+  cross_rate_eligible: [EEGNet, ShallowFBCSPNet, LSTM1, LSTM2]   # Deep4Net needs >= 441 samples
+  lr_grid: [0.001, 0.0003, 0.0001]
