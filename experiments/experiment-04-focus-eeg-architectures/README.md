@@ -37,7 +37,7 @@ Only the calibrated setting is reported here, because it matches the product. Ex
 | LSTM 2 | 14.93 | 0.729 | No |
 | Deep4Net | 15.73 | 0.716 | No |
 
-**Test (9 new participants), MAE in Focus points. Models trained at 160 Hz only and run unchanged at the other rates (a constant guess scores 24.22):**
+**Test (9 new participants), MAE in Focus points. Deep4Net is not shown because it cannot process 100 or 80 Hz windows (too few samples). Models trained at 160 Hz only and run unchanged at the other rates (a constant guess scores 24.22):**
 
 | Model | 160 Hz | 100 Hz | 80 Hz | 320 Hz |
 |---|---|---|---|---|
@@ -45,7 +45,6 @@ Only the calibrated setting is reported here, because it matches the product. Ex
 | ShallowFBCSPNet | 11.3 | 14.5 | 16.3 | 18.0 |
 | EEGNet | 13.2 | 14.4 | 16.0 | 19.1 |
 | LSTM 2 | 13.4 | 15.9 | 17.6 | 18.1 |
-| Deep4Net | 13.5 | – | – | – |
 
 - **Calibration helps a lot.** Error roughly halves compared with guessing (about 12–13 versus 24.2) and is far below the 21 of the uncalibrated Experiment 3 LSTM.
 - **No published network clearly beats the LSTM.** On validation every other model is 1.8–2.3 points *worse* than LSTM 1, and all intervals include zero, so these are ties, not wins. LSTM 1 was selected for the sampling-rate test.

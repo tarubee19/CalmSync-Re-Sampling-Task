@@ -40,7 +40,7 @@ Reference for the improvement rule: B2 LSTM1 (mean validation MAE 13.78), the be
 
 ## 3. Test: frozen 160 Hz checkpoints at four sampling rates
 
-The primary-seed checkpoint of each architecture (its learning rate chosen on validation) was evaluated once on the 9 test participants at 160, 100, 80 and 320 Hz, with no retraining or fine-tuning. The calibration windows are taken from the same recording at the evaluated rate. Labels are the 160 Hz labels at every rate. Test results for all architectures are shown descriptively; the choice above does not depend on them. Deep4Net is evaluated at 160 Hz only.
+The primary-seed checkpoint of each architecture (its learning rate chosen on validation) was evaluated once on the 9 test participants at 160, 100, 80 and 320 Hz, with no retraining or fine-tuning. The calibration windows are taken from the same recording at the evaluated rate. Labels are the 160 Hz labels at every rate. Test results for all architectures are shown descriptively; the choice above does not depend on them. Deep4Net is left out of this table: it needs at least 441 samples per window, so it cannot run at 100 or 80 Hz (its validation result is in section 2).
 
 | model | rate | MAE | RMSE | Pearson | Spearman | R2 | bias | dMAE_vs_160 | mean_abs_pred_change_vs_160 | participant_MAE_mean | participant_MAE_sd |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -60,7 +60,6 @@ The primary-seed checkpoint of each architecture (its learning rate chosen on va
 | B2 LSTM2 | 100 | 15.9 | 20.7 | 0.78 | 0.782 | 0.372 | -11.5 | 2.53 | 7.17 | 15.7 | 6.01 |
 | B2 LSTM2 | 80 | 17.6 | 22.8 | 0.744 | 0.746 | 0.243 | -12.6 | 4.17 | 9.5 | 17.1 | 6.37 |
 | B2 LSTM2 | 320 | 18.1 | 22.4 | 0.598 | 0.579 | 0.266 | -6.9 | 4.73 | 10.6 | 18.3 | 5.71 |
-| B2 Deep4Net | 160 | 13.5 | 17.2 | 0.846 | 0.839 | 0.569 | -9.63 | – | – | – | – |
 
 
 Floor for context: predicting the training median for everyone gives test MAE 24.22 (RMSE 28.48).

@@ -21,6 +21,7 @@ def write(out: Path, cfg: dict, exp3: Path) -> Path:
     allruns = allruns[allruns.variant == "B2"]
     chk = json.loads((out / "data_checks.json").read_text())
     test = pd.read_csv(out / "final_b2" / "all_models_test_metrics.csv").astype({"rate": str})
+    test = test[test.model != "B2 Deep4Net"]   # needs >= 441 samples: cannot run at 100/80 Hz, so it is not part of the cross-rate table
     ref, a, L = sel["reference"], None, []
     a = L.append
     a("# Experiment 4: calibrated (B2) comparison of EEG models for CalmSync Focus\n")
@@ -60,7 +61,7 @@ def write(out: Path, cfg: dict, exp3: Path) -> Path:
     a("## 3. Test: frozen 160 Hz checkpoints at four sampling rates\n")
     a("The primary-seed checkpoint of each architecture (its learning rate chosen on validation) was evaluated once on the 9 test participants at 160, 100, 80 and 320 Hz, "
       "with no retraining or fine-tuning. The calibration windows are taken from the same recording at the evaluated rate. Labels are the 160 Hz labels at every rate. "
-      "Test results for all architectures are shown descriptively; the choice above does not depend on them. Deep4Net is evaluated at 160 Hz only.\n")
+      "Test results for all architectures are shown descriptively; the choice above does not depend on them. Deep4Net is left out of this table: it needs at least 441 samples per window, so it cannot run at 100 or 80 Hz (its validation result is in section 2).\n")
     show = test[test.rate.isin(["160", "100", "80", "320"])][["model", "rate", "MAE", "RMSE", "Pearson", "Spearman", "R2", "bias"] +
                                                          [c for c in ["dMAE_vs_160", "mean_abs_pred_change_vs_160", "participant_MAE_mean", "participant_MAE_sd"] if c in test.columns]]
     a(md(show, "{:.3g}"))
