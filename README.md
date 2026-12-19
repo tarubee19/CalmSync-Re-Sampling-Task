@@ -198,3 +198,19 @@ Each model is then evaluated, without retraining, at 160, 100, 80 and 320 Hz.
 
 Details: [Experiment 3 report](experiments/experiment-03-focus-lstm-cross-rate/results/report.md) and [Experiment 3 README](experiments/experiment-03-focus-lstm-cross-rate/README.md).
 
+
+## 10. Experiment 4: calibrated Focus prediction with published EEG models
+
+The band is worn by seated people and starts with a short resting calibration. Experiment 4 gives every model that calibration (the wearer's own resting EEG) and compares EEGNet, ShallowFBCSPNet and Deep4Net with the Experiment 3 LSTMs. The data, labels and 45 / 10 / 9 participant split are the same as in Experiment 3. Models are chosen on validation participants only, then run unchanged at 160, 100, 80 and 320 Hz.
+
+| Model (test MAE, Focus points) | 160 Hz | 100 Hz | 80 Hz | 320 Hz |
+|---|---|---|---|---|
+| LSTM 1 (selected on validation) | 12.0 | 15.0 | 16.9 | 16.9 |
+| ShallowFBCSPNet | 11.3 | 14.5 | 16.3 | 18.0 |
+| EEGNet | 13.2 | 14.4 | 16.0 | 19.1 |
+| LSTM 2 | 13.4 | 15.9 | 17.6 | 18.1 |
+| Deep4Net (160 Hz only) | 13.5 | – | – | – |
+
+A constant guess scores 24.2 and the uncalibrated Experiment 3 LSTM about 21.5, so calibration roughly halves the error. No published network clearly beat the calibrated LSTM on validation. Accuracy drops by about 3–7 points when the 160 Hz model receives other sampling rates. Only 9 test participants and a formula-derived Focus score, so treat the numbers as indicative.
+
+Details: [Experiment 4 report](experiments/experiment-04-focus-eeg-architectures/results/report.md) and [Experiment 4 README](experiments/experiment-04-focus-eeg-architectures/README.md).
