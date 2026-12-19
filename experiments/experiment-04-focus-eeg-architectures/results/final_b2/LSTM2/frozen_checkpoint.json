@@ -1,0 +1,21 @@
+{
+ "run": "B2_LSTM2_LA_lr0.001_s20261215",
+ "spec": {
+  "variant": "B2",
+  "arch": "LSTM2",
+  "head": "LA",
+  "primary": true,
+  "lr": 0.001,
+  "seed": 20261215,
+  "id": "B2_LSTM2_LA_lr0.001_s20261215"
+ },
+ "sha256": "36a7f0aa0dc4b0e394ccc71fbe5c4469cbd806da9b0167c0eb18829653f756af",
+ "parameters": 5417,
+ "rates_evaluated": [
+  160,
+  100,
+  80,
+  320
+ ],
+ "retraining_or_finetuning_at_other_rates": false
+}

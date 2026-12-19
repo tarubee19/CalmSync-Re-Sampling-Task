@@ -1,0 +1,21 @@
+{
+ "run": "B2_ShallowFBCSPNet_LA_lr0.001_s20261215",
+ "spec": {
+  "variant": "B2",
+  "arch": "ShallowFBCSPNet",
+  "head": "LA",
+  "primary": true,
+  "lr": 0.001,
+  "seed": 20261215,
+  "id": "B2_ShallowFBCSPNet_LA_lr0.001_s20261215"
+ },
+ "sha256": "de7c66c705dac241dce5631d4402cc0b9a0b3f7056e2f71fe0887b508c1e8cba",
+ "parameters": 4937,
+ "rates_evaluated": [
+  160,
+  100,
+  80,
+  320
+ ],
+ "retraining_or_finetuning_at_other_rates": false
+}

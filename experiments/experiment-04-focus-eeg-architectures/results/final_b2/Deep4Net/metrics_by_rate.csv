@@ -1,0 +1,2 @@
+rate,MAE,RMSE,Pearson,Spearman,R2,bias,LoA_low,LoA_high
+160,13.4993,17.1798,0.846429,0.839401,0.568846,-9.63268,-37.517,18.2516

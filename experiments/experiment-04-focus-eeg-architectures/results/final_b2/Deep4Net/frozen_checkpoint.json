@@ -1,0 +1,18 @@
+{
+ "run": "B2_Deep4Net_LA_lr0.001_s20261215",
+ "spec": {
+  "variant": "B2",
+  "arch": "Deep4Net",
+  "head": "LA",
+  "primary": true,
+  "lr": 0.001,
+  "seed": 20261215,
+  "id": "B2_Deep4Net_LA_lr0.001_s20261215"
+ },
+ "sha256": "fd1f631da53f3279fc58da075150d29a42e9588ce2559a444bcabef775271fdd",
+ "parameters": 266672,
+ "rates_evaluated": [
+  160
+ ],
+ "retraining_or_finetuning_at_other_rates": false
+}

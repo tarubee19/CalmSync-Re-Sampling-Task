@@ -1,0 +1,248 @@
+=== prepare ===
+=== b2 ===
+[B2_Deep4Net_LA_lr0.001_s20261215]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-04-focus-eeg-architectures/src/focus_eeg/run.py", line 99, in <module>
+    main()
+    ~~~~^^
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-04-focus-eeg-architectures/src/focus_eeg/run.py", line 78, in main
+    b2.b2_runs(bundle, cfg, out, device, cache)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-04-focus-eeg-architectures/src/focus_eeg/b2.py", line 22, in b2_runs
+    res = [T.run_one({**base, "lr": lr, "seed": cfg["seed"]}, bundle, cfg, out, device, cache, log) for lr in cfg["b2"]["lr_grid"]]
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-04-focus-eeg-architectures/src/focus_eeg/train.py", line 148, in run_one
+    cache["scaler"] = fit_scaler(bundle.windows("train", fs))
+                                 ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-04-focus-eeg-architectures/src/focus_eeg/data.py", line 57, in windows
+    return r3.load_split(self.man, self.work, split, fs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-03-focus-lstm-cross-rate/src/focus_lstm/run.py", line 24, in load_split
+    out.append(np.load(work / f"{pid}.npz")[f"x{fs}"][g.row.to_numpy()])
+               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/content/data_work/S001.npz'
+=== prepare ===
+=== prepare ===
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-04-focus-eeg-architectures/src/focus_eeg/run.py", line 99, in <module>
+    main()
+    ~~~~^^
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-04-focus-eeg-architectures/src/focus_eeg/run.py", line 62, in main
+    prepare(bundle, cfg, raw, out)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-04-focus-eeg-architectures/src/focus_eeg/run.py", line 29, in prepare
+    c3.fetch(bundle.man, raw, cfg); print("task recordings ready", flush=True)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-03-focus-lstm-cross-rate/src/focus_lstm/compact.py", line 42, in fetch
+    list(ex.map(one, man.recording.unique()))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 625, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 318, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 455, in result
+    self._condition.wait(timeout)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/threading.py", line 359, in wait
+    waiter.acquire()
+    ~~~~~~~~~~~~~~^^
+KeyboardInterrupt
+=== prepare ===
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-04-focus-eeg-architectures/src/focus_eeg/run.py", line 99, in <module>
+    main()
+    ~~~~^^
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-04-focus-eeg-architectures/src/focus_eeg/run.py", line 62, in main
+    prepare(bundle, cfg, raw, out)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-04-focus-eeg-architectures/src/focus_eeg/run.py", line 29, in prepare
+    c3.fetch(bundle.man, raw, cfg); print("task recordings ready", flush=True)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-03-focus-lstm-cross-rate/src/focus_lstm/compact.py", line 42, in fetch
+    list(ex.map(one, man.recording.unique()))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 625, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 318, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 453, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/content/CalmSync-Re-Sampling-Task/experiments/experiment-03-focus-lstm-cross-rate/src/focus_lstm/compact.py", line 40, in one
+    tmp.replace(dest)
+    ~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.13/pathlib/_local.py", line 780, in replace
+    os.replace(self, target)
+    ~~~~~~~~~~^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/content/data_raw/S067/S067R10.part' -> '/content/data_raw/S067/S067R10.edf'
+task recordings ready
+baseline recordings ready
+windows rebuilt
+=== prepare ===
+task recordings ready
+baseline recordings ready
+windows rebuilt
+data checks passed {'train': 6.932014909959421e-08, 'val': 9.872007575546123e-08, 'test': 1.2073791031993075e-07}
+=== b2 ===
+[B2_Deep4Net_LA_lr0.001_s20261215]
+  epoch 1: train 58.922 val 76.920 val MAE 17.769
+  epoch 2: train 49.771 val 70.040 val MAE 16.333
+  epoch 3: train 46.864 val 74.428 val MAE 17.173
+  epoch 4: train 45.244 val 65.450 val MAE 15.377
+  epoch 5: train 43.152 val 73.809 val MAE 17.060
+  epoch 6: train 42.175 val 66.729 val MAE 15.651
+  epoch 7: train 40.381 val 68.203 val MAE 15.941
+  epoch 8: train 39.614 val 63.151 val MAE 14.937
+  epoch 9: train 38.716 val 62.491 val MAE 14.799
+  epoch 10: train 37.920 val 72.115 val MAE 16.738
+  epoch 11: train 36.845 val 66.319 val MAE 15.563
+  epoch 12: train 36.533 val 75.537 val MAE 17.454
+  epoch 13: train 35.935 val 75.199 val MAE 17.396
+  epoch 14: train 35.167 val 66.789 val MAE 15.697
+  epoch 15: train 34.573 val 63.530 val MAE 15.009
+  epoch 16: train 33.813 val 69.881 val MAE 16.332
+  epoch 17: train 34.244 val 61.902 val MAE 14.677
+  epoch 18: train 33.894 val 66.577 val MAE 15.633
+  epoch 19: train 33.368 val 67.247 val MAE 15.788
+  epoch 20: train 32.884 val 75.561 val MAE 17.453
+  epoch 21: train 32.657 val 69.766 val MAE 16.292
+  epoch 22: train 32.676 val 72.423 val MAE 16.827
+  epoch 23: train 32.039 val 85.533 val MAE 19.467
+  epoch 24: train 32.172 val 80.110 val MAE 18.384
+  epoch 25: train 32.132 val 77.459 val MAE 17.830
+  epoch 26: train 31.609 val 64.672 val MAE 15.259
+  epoch 27: train 31.983 val 79.113 val MAE 18.187
+  epoch 28: train 31.271 val 75.700 val MAE 17.499
+  epoch 29: train 31.534 val 79.552 val MAE 18.248
+[B2_Deep4Net_LA_lr0.0003_s20261215]
+  epoch 1: train 68.109 val 88.896 val MAE 20.172
+  epoch 2: train 53.125 val 76.733 val MAE 17.728
+  epoch 3: train 50.205 val 75.240 val MAE 17.416
+  epoch 4: train 48.994 val 80.296 val MAE 18.410
+  epoch 5: train 47.092 val 74.065 val MAE 17.166
+  epoch 6: train 46.851 val 75.388 val MAE 17.399
+  epoch 7: train 44.280 val 69.237 val MAE 16.188
+  epoch 8: train 44.250 val 70.092 val MAE 16.355
+  epoch 9: train 43.715 val 70.441 val MAE 16.419
+  epoch 10: train 43.265 val 69.250 val MAE 16.158
+  epoch 11: train 42.128 val 64.679 val MAE 15.277
+  epoch 12: train 42.111 val 67.534 val MAE 15.820
+  epoch 13: train 41.630 val 71.449 val MAE 16.590
+  epoch 14: train 40.801 val 66.948 val MAE 15.716
+  epoch 15: train 40.003 val 66.323 val MAE 15.610
+  epoch 16: train 39.293 val 68.374 val MAE 15.989
+  epoch 17: train 39.630 val 66.046 val MAE 15.543
+  epoch 18: train 38.748 val 65.672 val MAE 15.435
+  epoch 19: train 38.601 val 70.149 val MAE 16.339
+  epoch 20: train 37.950 val 74.866 val MAE 17.278
+  epoch 21: train 37.822 val 70.720 val MAE 16.450
+  epoch 22: train 37.297 val 69.846 val MAE 16.278
+  epoch 23: train 36.911 val 75.494 val MAE 17.412
+[B2_Deep4Net_LA_lr0.0001_s20261215]
+  epoch 1: train 83.966 val 93.418 val MAE 21.090
+  epoch 2: train 60.759 val 88.872 val MAE 20.172
+  epoch 3: train 55.405 val 89.119 val MAE 20.220
+  epoch 4: train 53.572 val 89.778 val MAE 20.343
+  epoch 5: train 51.882 val 80.669 val MAE 18.522
+  epoch 6: train 51.821 val 82.423 val MAE 18.866
+  epoch 7: train 49.245 val 80.870 val MAE 18.548
+  epoch 8: train 49.263 val 79.392 val MAE 18.252
+  epoch 9: train 48.813 val 77.693 val MAE 17.906
+  epoch 10: train 48.447 val 75.492 val MAE 17.462
+  epoch 11: train 47.486 val 78.592 val MAE 18.087
+  epoch 12: train 47.350 val 76.448 val MAE 17.638
+  epoch 13: train 47.223 val 78.704 val MAE 18.087
+  epoch 14: train 46.030 val 74.117 val MAE 17.182
+  epoch 15: train 45.532 val 71.631 val MAE 16.692
+  epoch 16: train 44.594 val 71.419 val MAE 16.637
+  epoch 17: train 45.552 val 70.074 val MAE 16.360
+  epoch 18: train 44.308 val 69.812 val MAE 16.302
+/usr/local/lib/python3.13/dist-packages/joblib/externals/loky/backend/resource_tracker.py:444: UserWarning: resource_tracker: There appear to be 8 leaked semlock objects to clean up at shutdown: {'/loky-12013-1df2mi_o': 1, '/loky-12013-dgysuo2q': 1, '/loky-12013-5xwh2h0m': 1, '/loky-12013-jxacf05_': 1, '/loky-12013-pq3hdqax': 1, '/loky-12013-iq_jrtl4': 1, '/loky-12013-zmy5qyu_': 1, '/loky-12013-6st5awdm': 1}
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/joblib/externals/loky/backend/resource_tracker.py:444: UserWarning: resource_tracker: There appear to be 1 leaked folder objects to clean up at shutdown: {'/dev/shm/joblib_memmapping_folder_12013_1d4d9b577a604e2a87c82188732d9fdc_bc57e104a29848adba2ef2226ed85462': 1}
+  warnings.warn(
+  epoch 19: train 44.142 val 70.032 val MAE 16.349
+  epoch 20: train 43.624 val 67.115 val MAE 15.757
+  epoch 21: train 43.620 val 68.303 val MAE 15.993
+  epoch 22: train 43.573 val 65.562 val MAE 15.448
+  epoch 23: train 42.653 val 66.810 val MAE 15.701
+  epoch 24: train 43.075 val 65.321 val MAE 15.408
+  epoch 25: train 42.481 val 66.802 val MAE 15.693
+  epoch 26: train 42.692 val 64.278 val MAE 15.193
+  epoch 27: train 42.544 val 65.835 val MAE 15.480
+  epoch 28: train 42.035 val 66.481 val MAE 15.630
+  epoch 29: train 42.236 val 66.358 val MAE 15.591
+  epoch 30: train 41.656 val 63.950 val MAE 15.113
+  epoch 31: train 40.952 val 64.006 val MAE 15.126
+  epoch 32: train 40.673 val 64.199 val MAE 15.172
+  epoch 33: train 41.184 val 66.786 val MAE 15.671
+  epoch 34: train 40.860 val 65.954 val MAE 15.508
+  epoch 35: train 40.585 val 65.094 val MAE 15.342
+  epoch 36: train 40.416 val 69.769 val MAE 16.260
+  epoch 37: train 40.214 val 69.413 val MAE 16.188
+  epoch 38: train 40.014 val 67.970 val MAE 15.900
+  epoch 39: train 39.359 val 64.625 val MAE 15.247
+  epoch 40: train 39.387 val 65.337 val MAE 15.383
+  epoch 41: train 39.230 val 67.050 val MAE 15.731
+  epoch 42: train 39.103 val 65.858 val MAE 15.491
+[B2_Deep4Net_LA_lr0.001_s20261216]
+  epoch 1: train 61.694 val 69.434 val MAE 16.254
+  epoch 2: train 49.009 val 69.068 val MAE 16.172
+  epoch 3: train 46.981 val 68.634 val MAE 16.075
+  epoch 4: train 44.362 val 67.881 val MAE 15.880
+  epoch 5: train 43.288 val 71.625 val MAE 16.623
+  epoch 6: train 42.244 val 75.544 val MAE 17.415
+  epoch 7: train 40.886 val 72.256 val MAE 16.723
+  epoch 8: train 38.684 val 72.541 val MAE 16.796
+  epoch 9: train 38.003 val 68.635 val MAE 16.023
+  epoch 10: train 37.184 val 71.878 val MAE 16.683
+  epoch 11: train 37.347 val 71.021 val MAE 16.497
+  epoch 12: train 35.984 val 83.492 val MAE 19.022
+  epoch 13: train 36.003 val 73.247 val MAE 16.931
+  epoch 14: train 35.480 val 82.932 val MAE 18.924
+  epoch 15: train 35.337 val 78.481 val MAE 18.011
+  epoch 16: train 34.223 val 75.765 val MAE 17.471
+[B2_Deep4Net_LA_lr0.001_s20261217]
+  epoch 1: train 59.021 val 80.375 val MAE 18.459
+  epoch 2: train 48.640 val 81.339 val MAE 18.578
+  epoch 3: train 46.104 val 71.595 val MAE 16.635
+  epoch 4: train 45.279 val 74.325 val MAE 17.158
+  epoch 5: train 43.064 val 73.787 val MAE 17.057
+  epoch 6: train 42.047 val 76.340 val MAE 17.584
+  epoch 7: train 41.129 val 87.162 val MAE 19.778
+  epoch 8: train 40.540 val 88.271 val MAE 20.002
+  epoch 9: train 39.575 val 79.099 val MAE 18.115
+  epoch 10: train 39.449 val 79.821 val MAE 18.268
+  epoch 11: train 38.195 val 77.142 val MAE 17.732
+  epoch 12: train 37.655 val 73.874 val MAE 17.065
+  epoch 13: train 36.924 val 91.053 val MAE 20.549
+  epoch 14: train 36.270 val 86.120 val MAE 19.568
+  epoch 15: train 35.870 val 74.044 val MAE 17.115
+=== b2_select ===
+           arch    lr  seeds  mean_val_MAE  sd_val_MAE
+          LSTM1 0.001      3        13.778       0.661
+ShallowFBCSPNet 0.001      3        14.109       0.957
+         EEGNet 0.000      3        14.773       0.280
+          LSTM2 0.001      3        14.928       0.248
+       Deep4Net 0.001      3        15.731       0.806
+=== b2_final ===
+=== b2_report ===
+/content/exp4_results/report_b2.md
+Experiment 3 result files unchanged: 40

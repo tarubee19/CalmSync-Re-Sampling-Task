@@ -1,0 +1,8 @@
+{
+ "python": "3.13.18",
+ "numpy": "2.4.6",
+ "pandas": "2.2.3",
+ "torch": "2.14.1+cu130",
+ "braindecode": "2.1.0",
+ "device": "Tesla T4"
+}

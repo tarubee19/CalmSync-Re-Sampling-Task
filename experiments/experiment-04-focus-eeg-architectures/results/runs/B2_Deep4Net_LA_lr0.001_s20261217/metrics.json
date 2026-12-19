@@ -1,0 +1,22 @@
+{
+ "MAE": 16.63462657705872,
+ "RMSE": 21.41490703608442,
+ "Pearson": 0.6653343704695984,
+ "Spearman": 0.6753250364552414,
+ "R2": 0.41051955647434824,
+ "bias": 4.076295129082786,
+ "LoA_low": -37.133103124736415,
+ "LoA_high": 45.28569338290199,
+ "variant": "B2",
+ "arch": "Deep4Net",
+ "head": "LA",
+ "primary": true,
+ "lr": 0.001,
+ "seed": 20261217,
+ "id": "B2_Deep4Net_LA_lr0.001_s20261217",
+ "parameters": 266672,
+ "best_epoch": 3,
+ "epochs_run": 15,
+ "participant_MAE_mean": 16.854890823364258,
+ "participant_MAE_sd": 8.255973815917969
+}

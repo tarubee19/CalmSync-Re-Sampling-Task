@@ -1,0 +1,22 @@
+{
+ "MAE": 14.753851730854084,
+ "RMSE": 19.019415869904314,
+ "Pearson": 0.7529586362706566,
+ "Spearman": 0.7574259335914569,
+ "R2": 0.5350231146953464,
+ "bias": 1.9333116288389312,
+ "LoA_low": -35.15488865746885,
+ "LoA_high": 39.02151191514671,
+ "variant": "B2",
+ "arch": "EEGNet",
+ "head": "LA",
+ "primary": true,
+ "lr": 0.0003,
+ "seed": 20261215,
+ "id": "B2_EEGNet_LA_lr0.0003_s20261215",
+ "parameters": 1561,
+ "best_epoch": 8,
+ "epochs_run": 20,
+ "participant_MAE_mean": 14.396577835083008,
+ "participant_MAE_sd": 6.607860565185547
+}

@@ -1,0 +1,22 @@
+{
+ "MAE": 16.58128840054036,
+ "RMSE": 23.25297474480372,
+ "Pearson": 0.6034190973455272,
+ "Spearman": 0.6019436395755714,
+ "R2": 0.30498519709256533,
+ "bias": -0.7440898783612829,
+ "LoA_low": -46.3005532612765,
+ "LoA_high": 44.81237350455394,
+ "variant": "B2",
+ "arch": "ShallowFBCSPNet",
+ "head": "LA",
+ "primary": true,
+ "lr": 0.0003,
+ "seed": 20261215,
+ "id": "B2_ShallowFBCSPNet_LA_lr0.0003_s20261215",
+ "parameters": 4937,
+ "best_epoch": 15,
+ "epochs_run": 27,
+ "participant_MAE_mean": 15.651455879211426,
+ "participant_MAE_sd": 11.700994491577148
+}

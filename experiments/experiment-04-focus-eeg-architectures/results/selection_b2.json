@@ -1,0 +1,159 @@
+{
+ "rule": {
+  "reference": "best_lstm",
+  "min_improvement_mae": 1.0,
+  "bootstrap_n": 2000
+ },
+ "reference": {
+  "model": "B2 LSTM1",
+  "mean_val_MAE": 13.777951644815964,
+  "primary_id": "B2_LSTM1_LA_lr0.001_s20261215"
+ },
+ "candidates": [
+  {
+   "arch": "LSTM1",
+   "lr": 0.001,
+   "seeds": 3,
+   "parameters": 52009,
+   "mean_val_MAE": 13.777951644815964,
+   "sd_val_MAE": 0.66068500838919,
+   "mean_val_RMSE": 17.865586152712975,
+   "mean_val_Pearson": 0.7812899454531855,
+   "mean_val_R2": 0.5874153254906481,
+   "primary_id": "B2_LSTM1_LA_lr0.001_s20261215",
+   "cross_rate_eligible": true
+  },
+  {
+   "arch": "ShallowFBCSPNet",
+   "lr": 0.001,
+   "seeds": 3,
+   "parameters": 4937,
+   "mean_val_MAE": 14.108997312971198,
+   "sd_val_MAE": 0.9572203971817164,
+   "mean_val_RMSE": 18.723210633023204,
+   "mean_val_Pearson": 0.7491467765843512,
+   "mean_val_R2": 0.5461422316700819,
+   "primary_id": "B2_ShallowFBCSPNet_LA_lr0.001_s20261215",
+   "cross_rate_eligible": true
+  },
+  {
+   "arch": "EEGNet",
+   "lr": 0.0003,
+   "seeds": 3,
+   "parameters": 1561,
+   "mean_val_MAE": 14.772629775894027,
+   "sd_val_MAE": 0.2801001652615434,
+   "mean_val_RMSE": 18.978876301492814,
+   "mean_val_Pearson": 0.7548882385327677,
+   "mean_val_R2": 0.5362941866625827,
+   "primary_id": "B2_EEGNet_LA_lr0.0003_s20261215",
+   "cross_rate_eligible": true
+  },
+  {
+   "arch": "LSTM2",
+   "lr": 0.001,
+   "seeds": 3,
+   "parameters": 5417,
+   "mean_val_MAE": 14.927633489428985,
+   "sd_val_MAE": 0.24806227067135542,
+   "mean_val_RMSE": 19.560045440062186,
+   "mean_val_Pearson": 0.7294982475452606,
+   "mean_val_R2": 0.5076852666022059,
+   "primary_id": "B2_LSTM2_LA_lr0.001_s20261215",
+   "cross_rate_eligible": true
+  },
+  {
+   "arch": "Deep4Net",
+   "lr": 0.001,
+   "seeds": 3,
+   "parameters": 266672,
+   "mean_val_MAE": 15.730623227753634,
+   "sd_val_MAE": 0.8062562467012884,
+   "mean_val_RMSE": 20.19633219398087,
+   "mean_val_Pearson": 0.7155539630284306,
+   "mean_val_R2": 0.4735219683747916,
+   "primary_id": "B2_Deep4Net_LA_lr0.001_s20261215",
+   "cross_rate_eligible": false
+  }
+ ],
+ "comparisons": {
+  "LSTM1": {
+   "paired_MAE_vs_reference": {
+    "diff": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0
+   },
+   "checks": {
+    "mean_improvement_ge_threshold": false,
+    "paired_ci_excludes_zero_in_favour": false,
+    "pearson_not_lower": true
+   },
+   "meaningful_improvement": false
+  },
+  "ShallowFBCSPNet": {
+   "paired_MAE_vs_reference": {
+    "diff": 2.3439286481772195,
+    "ci_low": -1.858258872874692,
+    "ci_high": 7.547399231225302
+   },
+   "checks": {
+    "mean_improvement_ge_threshold": false,
+    "paired_ci_excludes_zero_in_favour": false,
+    "pearson_not_lower": false
+   },
+   "meaningful_improvement": false
+  },
+  "EEGNet": {
+   "paired_MAE_vs_reference": {
+    "diff": 1.8913822590266878,
+    "ci_low": -0.5294095239758309,
+    "ci_high": 4.777846905685134
+   },
+   "checks": {
+    "mean_improvement_ge_threshold": false,
+    "paired_ci_excludes_zero_in_favour": false,
+    "pearson_not_lower": false
+   },
+   "meaningful_improvement": false
+  },
+  "LSTM2": {
+   "paired_MAE_vs_reference": {
+    "diff": 1.8193838130123845,
+    "ci_low": -0.5016402298549172,
+    "ci_high": 4.811681163787497
+   },
+   "checks": {
+    "mean_improvement_ge_threshold": false,
+    "paired_ci_excludes_zero_in_favour": false,
+    "pearson_not_lower": false
+   },
+   "meaningful_improvement": false
+  },
+  "Deep4Net": {
+   "paired_MAE_vs_reference": {
+    "diff": 1.8143561364032792,
+    "ci_low": -0.3361663071878136,
+    "ci_high": 4.170300060804533
+   },
+   "checks": {
+    "mean_improvement_ge_threshold": false,
+    "paired_ci_excludes_zero_in_favour": false,
+    "pearson_not_lower": false
+   },
+   "meaningful_improvement": false
+  }
+ },
+ "selected_for_cross_rate": {
+  "arch": "LSTM1",
+  "lr": 0.001,
+  "seeds": 3,
+  "parameters": 52009,
+  "mean_val_MAE": 13.777951644815964,
+  "sd_val_MAE": 0.66068500838919,
+  "mean_val_RMSE": 17.865586152712975,
+  "mean_val_Pearson": 0.7812899454531855,
+  "mean_val_R2": 0.5874153254906481,
+  "primary_id": "B2_LSTM1_LA_lr0.001_s20261215",
+  "cross_rate_eligible": true
+ }
+}

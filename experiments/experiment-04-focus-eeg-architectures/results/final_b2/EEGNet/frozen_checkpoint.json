@@ -1,0 +1,21 @@
+{
+ "run": "B2_EEGNet_LA_lr0.0003_s20261215",
+ "spec": {
+  "variant": "B2",
+  "arch": "EEGNet",
+  "head": "LA",
+  "primary": true,
+  "lr": 0.0003,
+  "seed": 20261215,
+  "id": "B2_EEGNet_LA_lr0.0003_s20261215"
+ },
+ "sha256": "decbd2cf19c3af59607fbe85e635717e9da9f59f445942c9523e64a100a4c389",
+ "parameters": 1561,
+ "rates_evaluated": [
+  160,
+  100,
+  80,
+  320
+ ],
+ "retraining_or_finetuning_at_other_rates": false
+}

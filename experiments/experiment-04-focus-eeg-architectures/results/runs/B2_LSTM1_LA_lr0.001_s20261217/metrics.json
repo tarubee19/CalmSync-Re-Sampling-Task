@@ -1,0 +1,22 @@
+{
+ "MAE": 14.073899311559188,
+ "RMSE": 18.27859560992452,
+ "Pearson": 0.7882844927058156,
+ "Spearman": 0.7873537667644468,
+ "R2": 0.5705400548890406,
+ "bias": 6.126696839494562,
+ "LoA_low": -27.62985135016961,
+ "LoA_high": 39.883245029158736,
+ "variant": "B2",
+ "arch": "LSTM1",
+ "head": "LA",
+ "primary": true,
+ "lr": 0.001,
+ "seed": 20261217,
+ "id": "B2_LSTM1_LA_lr0.001_s20261217",
+ "parameters": 52009,
+ "best_epoch": 27,
+ "epochs_run": 39,
+ "participant_MAE_mean": 13.892712593078613,
+ "participant_MAE_sd": 6.582719802856445
+}
