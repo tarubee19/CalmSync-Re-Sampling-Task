@@ -1,0 +1,121 @@
+import copy
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT.parent / "experiment-04-focus-eeg-architectures/tests"))
+from focus_spec import diagnostics as dg, report, spectral as S  # noqa: E402
+from focus_spec.common import Bundle, f3, load_cfg  # noqa: E402
+from test_exp4 import make_world  # noqa: E402  (synthetic stand-in for the Experiment 3 results and window cache)
+
+CFG0 = load_cfg()
+
+
+def sine_window(fs, f0=10.0, seed=0):
+    rng = np.random.default_rng(seed)
+    t = np.arange(int(4 * fs)) / fs
+    return (np.sin(2 * np.pi * f0 * t)[None] * np.array([[20.0], [10.0]]) + rng.normal(0, 2, (2, len(t)))).astype(np.float32)
+
+
+def test_config_inherits_and_does_not_redefine():
+    assert CFG0["rates"] == [160, 100, 80, 320] and CFG0["split"] == {"train": 0.70, "val": 0.15}
+    assert CFG0["spec"]["fmax_hz"] < 40                    # below the Nyquist of the lowest tested rate (80 Hz)
+
+
+@pytest.mark.parametrize("method", ["exp3_default", "polyphase_kaiser", "fft", "sharp_polyphase"])
+def test_resamplers_give_right_length_and_keep_a_10hz_tone(method):
+    x = sine_window(160)[None][0]
+    for fs, n in ((100, 400), (80, 320), (320, 1280)):
+        y = dg.resample_window(x, fs, method, CFG0)
+        assert y.shape == (2, n)
+        assert 0.85 < y[0][40:-40].std() / x[0][40:-40].std() < 1.15
+
+
+def test_log_spectrum_is_in_hz_and_nearly_rate_independent():
+    sp = CFG0["spec"]
+    x = sine_window(160)
+    ref = S.log_spectrum(x[None], 160, sp["fmin_hz"], sp["fmax_hz"])[0]
+    assert ref.shape == (2, sp["fmax_hz"] - sp["fmin_hz"] + 1)
+    assert ref[0].argmax() == 10 - sp["fmin_hz"]                              # the 10 Hz bin
+    for fs in (100, 80, 320):
+        y = dg.resample_window(x, fs, "exp3_default", CFG0)
+        got = S.log_spectrum(y[None], fs, sp["fmin_hz"], sp["fmax_hz"])[0]
+        assert got.shape == ref.shape and np.median(np.abs(got - ref)) < 0.15     # log10 units
+
+
+def test_prep_fits_on_training_only_and_round_trips():
+    rng = np.random.default_rng(0)
+    tr, other = rng.normal(5, 2, (200, 20)), rng.normal(50, 9, (50, 20))
+    p = S.Prep(tr, 6)
+    assert p(tr).shape == (200, 6) and abs(p(tr).mean()) < 0.5
+    q = S.Prep.from_state(json.loads(json.dumps(p.state())))
+    assert np.allclose(p(other), q(other), atol=1e-4)
+    assert S.Prep(tr, None)(other).shape == (50, 20)
+
+
+@pytest.fixture(scope="module")
+def world(tmp_path_factory):
+    cfg, b, res = make_world(tmp_path_factory.mktemp("w5"))
+    rng = np.random.default_rng(3)
+    pids = sorted(b.man.participant.unique())
+    st = {"participant": pids}
+    for n in f3.NAMES:
+        st[f"median_{n}"] = rng.uniform(1, 5, len(pids)); st[f"mad_{n}"] = rng.uniform(0.2, 1, len(pids))
+    pd.DataFrame(st).to_csv(res / "baseline_statistics.csv", index=False)
+    cfg = copy.deepcopy(cfg)
+    cfg.update(spec={**CFG0["spec"], "lr_grid": [0.001], "variants": ["spectrum", "pca6"]},
+               diagnostics={**CFG0["diagnostics"], "windows_per_participant": 6, "methods": ["exp3_default", "fft"]},
+               exp4_results_path=str(res.parent / "exp4"))
+    return cfg, b, res
+
+
+def test_diagnostics_outputs_are_complete(world, tmp_path):
+    cfg, b, _ = world
+    r = dg.run(b, cfg, tmp_path)
+    fc, fo = pd.read_csv(tmp_path / "feature_change_by_rate.csv"), pd.read_csv(tmp_path / "focus_change_from_resampling.csv")
+    assert set(fc.feature) == set(f3.NAMES) and set(fc.rate) == {100, 80, 320} and set(fc.method) == {"exp3_default", "fft"}
+    assert len(fo) == 6 and (fo.MAE_vs_160_focus >= 0).all() and r["windows"] > 0
+
+
+def test_pipeline_end_to_end_test_set_unused_until_final(world, tmp_path):
+    cfg, b, res = world
+    cfg["train"] = {**cfg["train"], "max_epochs": 3, "patience": 3, "batch": 32}
+    out = tmp_path / "o"; out.mkdir()
+    for f in b.work.glob("S007*"):
+        f.rename(f.with_suffix(".hidden"))
+    for f in b.work.glob("S008*"):
+        f.rename(f.with_suffix(".hidden"))
+    df = S.train_all(b, cfg, out, {}, log=lambda *_: None)                 # training/selection cannot touch the test windows
+    sel = S.select(df, cfg, out)
+    for f in list(b.work.glob("*.hidden")):
+        f.rename(f.with_suffix(".npz"))
+    assert {c["variant"] for c in sel["candidates"]} == {"spectrum", "pca6"} and sel["selected"]["inputs"] in (6, 120)
+    with pytest.raises(PermissionError):
+        S.calibrated(b, "test", 160, cfg)
+    (out / "final").mkdir()
+    allm = S.final(b, cfg, out, sel)
+    assert set(allm[allm.model == "Spectrum spectrum"].rate.astype(str)) == {"160", "100", "80", "320", "median"}
+    p = pd.read_csv(out / "final" / "spectrum" / "predictions_test.csv.gz")
+    net, prep, ck = S.load_checkpoint(out / "runs" / [c for c in sel["candidates"] if c["variant"] == "spectrum"][0]["primary_id"] / "checkpoint.pt", cfg)
+    again = S.predict(net, prep(S.calibrated(b, "test", 160, cfg, allow_test=True)))
+    assert len(p) == 48 and np.allclose(again, p.pred_160, atol=1e-4)
+    # report: fake Experiment 4 folder built from these predictions
+    e4 = Path(cfg["exp4_results_path"]) / "final_b2"
+    for a in ["LSTM1", "ShallowFBCSPNet", "EEGNet", "LSTM2"]:
+        (e4 / a).mkdir(parents=True, exist_ok=True)
+        p.to_csv(e4 / a / "predictions_test.csv.gz", index=False)
+    allm.assign(model=lambda d: "B2 " + d.model.str.replace("Spectrum ", "")).to_csv(e4 / "all_models_test_metrics.csv", index=False)
+    pd.DataFrame().to_csv(out / "x.csv")
+    d = tmp_path / "diag"; d.mkdir()
+    dg.run(b, cfg, out)
+    (out / "data_checks.json").write_text(json.dumps({"feature_fidelity": {"train": 0.0}}))
+    vs = S.vs_experiment4(cfg, out)
+    assert len(vs) == 16 and np.allclose(vs["diff"], 0)
+    text = report.write(out, cfg).read_text()
+    assert "Limitations" in text and "Spectrum" in text and "Paired participant-bootstrap" in text
