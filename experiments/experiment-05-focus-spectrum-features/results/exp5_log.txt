@@ -1,0 +1,17 @@
+=== prepare ===
+task recordings ready
+baseline recordings ready
+windows rebuilt
+data checks passed {'train': 6.932014909959421e-08, 'val': 9.872007575546123e-08, 'test': 1.2073791031993075e-07}
+=== diagnose ===
+{'windows': 572, 'split': 'val'}
+=== train ===
+=== select ===
+ variant  lr  seeds  mean_val_MAE  sd_val_MAE
+spectrum 0.0      3         9.193       0.107
+   pca12 0.0      3        12.564       0.177
+    pca6 0.0      3        13.263       0.142
+=== final ===
+=== report ===
+results/report.md
+Experiment 3 and 4 result files unchanged

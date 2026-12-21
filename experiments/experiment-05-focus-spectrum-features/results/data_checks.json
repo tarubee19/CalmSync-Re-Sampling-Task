@@ -1,0 +1,9 @@
+{
+ "feature_fidelity": {
+  "train": 6.932014909959421e-08,
+  "val": 9.872007575546123e-08,
+  "test": 1.2073791031993075e-07
+ },
+ "baseline_participants": 64,
+ "baseline_max_rel_median_diff": 4.352891618676972e-08
+}

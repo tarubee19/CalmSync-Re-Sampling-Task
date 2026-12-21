@@ -17,7 +17,7 @@ silently give different outputs on different devices.
 
 ## 2. Research scope and planned investigation
 
-The research roadmap has four stages. **Experiment 1 (Section 3) covers stage 2. Experiments 2–4 (Sections 8–10) are follow-up studies on PhysioNet EEG: upsampling, LSTM Focus prediction across sampling rates, and calibrated comparison of published EEG models.** The other roadmap stages are planned and have not been performed.
+The research roadmap has four stages. **Experiment 1 (Section 3) covers stage 2. Experiments 2–5 (Sections 8–11) are follow-up studies on PhysioNet EEG: upsampling, LSTM Focus prediction across sampling rates, and calibrated comparison of published EEG models.** The other roadmap stages are planned and have not been performed.
 
 | Stage | Investigation | Status |
 |---|---|---|
@@ -213,3 +213,15 @@ The band is worn by seated people and starts with a short resting calibration. E
 A constant guess scores 24.2 and the uncalibrated Experiment 3 LSTM about 21.5, so calibration roughly halves the error. No published network clearly beat the calibrated LSTM on validation. Accuracy drops by about 3–7 points when the 160 Hz model receives other sampling rates. Only 9 test participants and a formula-derived Focus score, so treat the numbers as indicative.
 
 Details: [Experiment 4 report](experiments/experiment-04-focus-eeg-architectures/results/report.md) and [Experiment 4 README](experiments/experiment-04-focus-eeg-architectures/README.md).
+
+## 11. Experiment 5: rate-independent spectrum inputs
+
+Following a supervisor suggestion, the model reads a log power spectrum in fixed 1 Hz bins (1–30 Hz) plus the person's own resting spectrum, instead of raw EEG samples. Trained at 160 Hz only and run unchanged at other rates (test MAE in Focus points, 9 participants):
+
+| Model | 160 Hz | 100 Hz | 80 Hz | 320 Hz |
+|---|---|---|---|---|
+| Spectrum input | 13.92 | 13.92 | 13.92 | 13.92 |
+| ShallowFBCSPNet (Experiment 4) | 11.28 | 14.53 | 16.27 | 18.01 |
+| EEGNet (Experiment 4) | 13.19 | 14.45 | 16.03 | 19.11 |
+
+The spectrum model is essentially unaffected by the sampling rate, but it is not clearly more accurate at 160 Hz. The spectrum contains what the Focus formula uses, so this shows rate-robustness of the representation, not independent evidence about focus. Details: [Experiment 5 README](experiments/experiment-05-focus-spectrum-features/README.md).
