@@ -40,19 +40,19 @@ def write(out: Path, cfg: dict) -> Path:
     a("## 2. How much do the Focus features change with the sampling rate? (no model)\n")
     a("Validation windows; each window is resampled from 160 Hz, the eight Focus features are recomputed at the new rate and compared with the 160 Hz values. "
       "Median relative change in percent, resampler = Experiment 3's default:\n")
-    d = fc[fc.method == "exp3_default"].pivot(index="feature", columns="rate", values="median_rel_change_pct").reset_index()
+    d = fc[fc.method == "exp3_default"].pivot(index="feature", columns="rate", values="median_rel_change_pct")[[100, 80, 320]].reset_index()
     d.columns = ["feature"] + [f"{c} Hz" for c in d.columns[1:]]
     a(md(d))
     a("\nThe Focus formula applied to these recomputed features (participant's own 160 Hz baseline) gives the Focus change that resampling alone causes, before any model:\n")
     a(md(fo[fo.method == "exp3_default"][["rate", "windows", "MAE_vs_160_focus", "mean_shift", "p90_abs_change", "pearson_vs_160_focus"]]))
     a("\n## 3. Which resampling method disturbs Focus least?\n")
     a("Focus MAE versus the 160 Hz formula Focus, per resampling method and rate (lower is better):\n")
-    p = fo.pivot(index="method", columns="rate", values="MAE_vs_160_focus").reset_index()
+    p = fo.pivot(index="method", columns="rate", values="MAE_vs_160_focus")[[100, 80, 320]].reset_index()
     p.columns = ["method"] + [f"{c} Hz" for c in p.columns[1:]]
     a(md(p))
     a("\nMethods: `exp3_default` = the anti-aliased filter used in Experiments 3 and 4; `polyphase_kaiser` = scipy default polyphase; `fft` = Fourier resampling; `sharp_polyphase` = long filter with cut-off at 95 % of the lower Nyquist. All are applied to the 4 s window.\n")
     a("\n## 4. Validation (160 Hz; the only basis for selection)\n")
-    t = pd.DataFrame(sel["candidates"])
+    t = pd.DataFrame(sel["candidates"]); t["lr"] = t["lr"].map("{:g}".format)
     a(md(t[["variant", "lr", "seeds", "inputs", "parameters", "mean_val_MAE", "sd_val_MAE", "mean_val_Pearson", "mean_val_R2"]], "{:.3f}"))
     a(f"\nSelected on validation only: **{sel['selected']['variant']}** (mean validation MAE {sel['selected']['mean_val_MAE']:.2f}).\n")
     a("## 5. Test: frozen 160 Hz models at four sampling rates (9 participants, descriptive)\n")
@@ -62,7 +62,7 @@ def write(out: Path, cfg: dict) -> Path:
     w["change at 100/80/320 (mean)"] = w[["100", "80", "320"]].mean(axis=1) - w["160"]
     w = w.reset_index()
     w.columns = ["model"] + [f"MAE {c} Hz" for c in ["160", "100", "80", "320"]] + ["mean change vs 160"]
-    a(md(w))
+    a(md(w, "{:.3f}"))
     a("\nRows starting `Spectrum` are this experiment; rows starting `B2` are Experiment 4's calibrated raw-EEG models.\n")
     a("\nPaired participant-bootstrap difference in test MAE (selected spectrum model minus the Experiment 4 model; negative = spectrum better):\n")
     a(md(vs[["vs", "rate", "diff", "ci_low", "ci_high"]], "{:+.2f}"))
