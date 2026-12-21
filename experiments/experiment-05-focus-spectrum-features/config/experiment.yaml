@@ -1,0 +1,21 @@
+# Experiment 5: rate-independent spectrum inputs for calibrated Focus prediction.
+# Data, preprocessing, windows, labels, split, rates and the training recipe are inherited from Experiment 3 unchanged.
+inherit: ../../experiment-03-focus-lstm-cross-rate/config/experiment.yaml
+exp3_results: ../../experiment-03-focus-lstm-cross-rate/results     # read-only
+exp4_results: ../../experiment-04-focus-eeg-architectures/results   # read-only, for the comparison table
+seed: 20261215
+extra_seeds: [20261216, 20261217]
+selection: {bootstrap_n: 2000}
+spec:
+  fmin_hz: 1            # fixed 1 Hz bins from fmin to fmax: the same Hz at every sampling rate (Welch, 1 s segments)
+  fmax_hz: 30           # below the Nyquist of every tested rate (80 Hz -> 40 Hz) and the top of the Focus beta band
+  hidden: [64, 32]
+  dropout: 0.1
+  lr_grid: [0.001, 0.0003]
+  variants: [spectrum, pca6, pca12]    # spectrum = all bins; pcaK = top K principal components of the standardised input
+diagnostics:
+  split: val            # signal-only diagnostics on validation windows, no labels of the test set are touched
+  windows_per_participant: 60
+  methods: [exp3_default, polyphase_kaiser, fft, sharp_polyphase]
+part_b:               # Part B: 160 Hz only, feature ladder / reducers / ablations (see src/focus_spec/ladder.py)
+  results_dir: part_b_160hz

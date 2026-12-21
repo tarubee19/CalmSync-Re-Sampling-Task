@@ -1,0 +1,57 @@
+{
+ "candidates": [
+  {
+   "variant": "spectrum",
+   "lr": 0.0003,
+   "seeds": 3,
+   "parameters": 9857,
+   "inputs": 120,
+   "mean_val_MAE": 9.192865762617208,
+   "sd_val_MAE": 0.1070426810510331,
+   "mean_val_RMSE": 11.836895224494945,
+   "mean_val_Pearson": 0.9079678494132906,
+   "mean_val_R2": 0.8198613550228314,
+   "primary_id": "spectrum_lr0.0003_s20261215"
+  },
+  {
+   "variant": "pca12",
+   "lr": 0.0003,
+   "seeds": 3,
+   "parameters": 2945,
+   "inputs": 12,
+   "mean_val_MAE": 12.564295696109468,
+   "sd_val_MAE": 0.1772421091376639,
+   "mean_val_RMSE": 15.894366791615804,
+   "mean_val_Pearson": 0.8560403677399336,
+   "mean_val_R2": 0.6752379554672734,
+   "primary_id": "pca12_lr0.0003_s20261215"
+  },
+  {
+   "variant": "pca6",
+   "lr": 0.0003,
+   "seeds": 3,
+   "parameters": 2561,
+   "inputs": 6,
+   "mean_val_MAE": 13.262576298487659,
+   "sd_val_MAE": 0.1420545905398922,
+   "mean_val_RMSE": 16.8805442555372,
+   "mean_val_Pearson": 0.8349310018507127,
+   "mean_val_R2": 0.6336970202540239,
+   "primary_id": "pca6_lr0.0003_s20261215"
+  }
+ ],
+ "selected": {
+  "variant": "spectrum",
+  "lr": 0.0003,
+  "seeds": 3,
+  "parameters": 9857,
+  "inputs": 120,
+  "mean_val_MAE": 9.192865762617208,
+  "sd_val_MAE": 0.1070426810510331,
+  "mean_val_RMSE": 11.836895224494945,
+  "mean_val_Pearson": 0.9079678494132906,
+  "mean_val_R2": 0.8198613550228314,
+  "primary_id": "spectrum_lr0.0003_s20261215"
+ },
+ "rule": "lowest mean validation MAE over 3 seeds at the best learning rate; test is not used"
+}
