@@ -36,6 +36,18 @@ A constant guess scores 24.2. The spectrum model's MAE differs between rates onl
 4. **Which resampler does not matter much.** The four methods differ by less than 0.2 Focus points at each rate.
 5. **Most Focus features hardly change with the rate.** Theta, alpha, beta, EI, TBR and MWI change by 0.03 % or less. Spectral entropy changes by up to 1.4 % at 80 Hz. **Wavelet entropy changes by 16 to 28 %** at the other rates, because its four wavelet levels cover different frequencies at each rate. Recomputing the formula after resampling changes Focus by about 4 to 6 points on its own. So part of the drop seen in Experiment 4 may come from the formula's own sensitivity to the rate, not from the models. That reading is likely but was not tested directly.
 
+## 3b. Part B: lowering the 160 Hz error (trained and tested at 160 Hz only)
+
+Full tables and the reason for each choice are in `results/part_b_160hz/report.md`. In short, 18 input variants were compared on validation (3 seeds each):
+
+- **Calibration matters most.** Without the resting-spectrum subtraction the validation MAE goes from 9.2 to 21.7.
+- **Which information the error depends on** (validation, MAE change when removed): the 21–30 Hz range +2.1, delta (1–3 Hz) +1.3, Fp1 channel (keeping only Fp2) –0.1, so Fp2 alone is as good as both channels.
+- **Compression:** PCA with 12 components is clearly worse (12.6), 40 components is about as good as the full spectrum (9.5). PLS, which picks directions that predict Focus, reaches 9.9 with only 8 inputs and 9.6 with 16, so it keeps more of what matters than PCA at small sizes. Choosing the inputs most correlated with Focus did worst (15.7–16.3), probably because it keeps many near-identical neighbouring bins.
+- **Feature sets:** band powers (16 inputs) 9.9, band powers plus entropies (20 inputs) 9.9, full spectrum (120 inputs) 9.2. Nothing got below about 9 on validation without the formula's own inputs.
+- **Upper bound:** giving the model the formula's own 8 inputs gives 0.27 MAE. That only shows the label is an exact function of those inputs, so it is not a result.
+
+**Selection and test.** The validation-only rule picked the full spectrum (val 9.19, test 13.92), which did not beat the raw-EEG models of Experiment 4 on test (11.3–13.4). One non-selected variant stands out on test: band powers plus entropies had test MAE 9.89 and Pearson 0.915, but this was seen after the test run and was not chosen by validation, so it is a lead to confirm (for example with cross-validation over participants), not a result. Two test participants (S051 and S058) have much larger errors than all validation participants under the selected model, which explains part of the validation-to-test gap.
+
 ## 4. Limitations
 
 - The spectrum contains the information the Focus formula uses, so this shows that the representation is rate-robust, not independent evidence about focus.
