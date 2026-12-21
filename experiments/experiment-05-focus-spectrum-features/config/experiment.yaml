@@ -17,3 +17,5 @@ diagnostics:
   split: val            # signal-only diagnostics on validation windows, no labels of the test set are touched
   windows_per_participant: 60
   methods: [exp3_default, polyphase_kaiser, fft, sharp_polyphase]
+part_b:               # Part B: 160 Hz only, feature ladder / reducers / ablations (see src/focus_spec/ladder.py)
+  results_dir: part_b_160hz

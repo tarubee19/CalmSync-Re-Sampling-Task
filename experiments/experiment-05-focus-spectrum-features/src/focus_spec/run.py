@@ -16,13 +16,13 @@ import scipy
 import torch
 import yaml
 
-from . import diagnostics, report, spectral
+from . import diagnostics, ladder, ladder_report, report, spectral
 from .common import Bundle, ROOT, hashes, load_cfg
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["prepare", "diagnose", "train", "select", "final", "report", "all"])
+    ap.add_argument("step", choices=["prepare", "diagnose", "train", "select", "final", "report", "partb", "all"])
     ap.add_argument("--config", default=str(ROOT / "config/experiment.yaml"))
     ap.add_argument("--raw", default=str(ROOT / "data_raw"))
     ap.add_argument("--work", default=str(ROOT / "data_work"))
@@ -35,7 +35,7 @@ def main(argv=None):
     before = {"exp3": hashes(exp3), "exp4": hashes(exp4) if exp4.exists() else {}}
     bundle = Bundle(exp3, a.work, cfg)
     cache: dict = {}
-    todo = ["prepare", "diagnose", "train", "select", "final", "report"] if a.step == "all" else [a.step]
+    todo = ["prepare", "diagnose", "train", "select", "final", "report", "partb"] if a.step == "all" else [a.step]
     for step in todo:
         print(f"=== {step} ===", flush=True)
         if step == "prepare":
@@ -52,10 +52,20 @@ def main(argv=None):
             print(pd.DataFrame(r["candidates"])[["variant", "lr", "seeds", "mean_val_MAE", "sd_val_MAE"]].round(3).to_string(index=False))
         elif step == "final":
             (out / "final").mkdir(exist_ok=True)
-            spectral.final(bundle, cfg, out, json.loads((out / "selection.json").read_text()))
-            spectral.vs_experiment4(cfg, out)
+            if not (out / "final" / "vs_experiment4.csv").exists():      # test set is evaluated once; never re-run
+                spectral.final(bundle, cfg, out, json.loads((out / "selection.json").read_text()))
+                spectral.vs_experiment4(cfg, out)
         elif step == "report":
             print(report.write(out, cfg))
+        elif step == "partb":
+            ob = out / cfg["part_b"]["results_dir"]; ob.mkdir(exist_ok=True)
+            print("formula check", ladder.formula_check(bundle, cfg, ob), flush=True)
+            df = ladder.train_all(bundle, cfg, ob, cache)
+            sel = ladder.select(df, cfg, ob)
+            print(pd.DataFrame(sel["variants"])[["variant", "group", "lr", "mean_val_MAE", "sd_val_MAE"]].round(3).to_string(index=False), flush=True)
+            if not (ob / "test_160hz_metrics.csv").exists():
+                print(ladder.final(bundle, cfg, ob, sel).round(3).to_string(index=False), flush=True)
+            print(ladder_report.write(ob, cfg, exp4), flush=True)
     (out / "environment.json").write_text(json.dumps({"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__,
                                                       "pandas": pd.__version__, "torch": torch.__version__}, indent=1))
     (out / "config_resolved.yaml").write_text(yaml.safe_dump(dict(cfg), sort_keys=False))

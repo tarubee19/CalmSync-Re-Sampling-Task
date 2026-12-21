@@ -119,3 +119,43 @@ def test_pipeline_end_to_end_test_set_unused_until_final(world, tmp_path):
     assert len(vs) == 16 and np.allclose(vs["diff"], 0)
     text = report.write(out, cfg).read_text()
     assert "Limitations" in text and "Spectrum" in text and "Paired participant-bootstrap" in text
+
+
+def test_part_b_ladder_runs_end_to_end_and_gates_test(world, tmp_path):
+    from focus_spec import ladder as L, ladder_report as LR
+    cfg, b, res = world
+    cfg = copy.deepcopy(cfg)
+    cfg["train"] = {**cfg["train"], "max_epochs": 3, "patience": 3, "batch": 32}
+    cfg["part_b"] = {"results_dir": "part_b_160hz"}
+    out = tmp_path / "pb"; out.mkdir()
+    with pytest.raises(PermissionError):
+        L.feats(b, "test", cfg)
+    df = L.train_all(b, cfg, out, {}, log=lambda *_: None)
+    assert set(df.variant) == {v[0] for v in L.VARIANTS}
+    sel = L.select(df, cfg, out)
+    assert sel["selected"]["group"] in ("feature", "reduce")          # upper bound and ablations are never selected
+    # input widths: reducers shrink, ablations remove inputs, formula8 has 8
+    w = {r["variant"]: r["inputs"] for r in sel["variants"]}
+    assert w["spectrum"] == 120 and w["formula8_upper_bound"] == 8 and w["spectrum+pca12"] == 12 and w["spectrum+pls8"] == 8
+    assert w["spectrum+sel20"] == 20 and w["bands"] == 16 and w["bands_entropy"] == 20 and w["abl_fp1_only"] == 60 and w["abl_below_20hz"] < 120
+    t = L.final(b, cfg, out, sel)
+    assert "constant_median" in set(t.variant) and not any(v.startswith("abl_") for v in t.variant)
+    # formula8 reproduces the formula's z-scores: labels are exactly sigmoid(LDA(z)) only with the formula's own baseline, so check the shape and finiteness here
+    z = L.raw_inputs(b, "val", cfg, "formula8")
+    assert z.shape[1] == 8 and np.isfinite(z).all() and np.abs(z).max() <= 5 + 1e-6
+    # checkpoint round trip
+    v = sel["variants"][0]
+    ck = __import__("torch").load(out / "runs" / v["primary_id"] / "checkpoint.pt", weights_only=False)
+    prep = L.LPrep.from_state(ck["prep"])
+    assert prep(L.raw_inputs(b, "val", cfg, v["kind"])).shape[1] == ck["n_in"]
+    e4 = tmp_path / "e4" / "final_b2"; e4.mkdir(parents=True)
+    pd.DataFrame({"model": ["B2 LSTM1"], "rate": ["160"], "MAE": [12.0], "RMSE": [15.0], "Pearson": [0.8]}).to_csv(e4 / "all_models_test_metrics.csv", index=False)
+    text = LR.write(out, cfg, tmp_path / "e4").read_text()
+    assert "upper bound" in text and "Per-participant" in text and "Limitations" in text
+
+
+def test_formula_check_runs(world, tmp_path):
+    from focus_spec import ladder as L
+    cfg, b, _ = world
+    r = L.formula_check(b, copy.deepcopy(cfg), tmp_path)
+    assert np.isfinite(r["MAE_formula_vs_label"])
