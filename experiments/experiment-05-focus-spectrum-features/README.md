@@ -1,73 +1,139 @@
-# Experiment 5: does a rate-independent input fix the sampling-rate problem?
+# Experiment 5: features instead of raw EEG, what information matters, and how low can the 160 Hz error go?
 
-## 1. Objective (in simple terms)
+This page is written to be read on its own. Section 1 says what the problem was and what the supervisor asked. Sections 2 to 4 explain what was done and why, with the results and their interpretation. Section 5 lists what to do next. Full tables are in the report files linked in Section 8.
 
-In Experiment 4 the models read raw EEG samples. A model trained at 160 Hz got worse when it was given 100, 80 or 320 Hz EEG, because filters and memory inside the network are counted in samples, and the same 4 seconds contains a different number of samples at each rate. The supervisor's suggestion was to give the model **features instead of raw samples**, something that means the same thing at any sampling rate, and to resample in a way that loses little information.
+## 1. Background and goal
 
-## 2. What we did
+**The task.** CalmSync estimates a *Focus score* (0 to 100) from two forehead EEG channels (Fp1, Fp2). In our data the Focus score is *computed by a formula* from eight EEG features, relative to each person's own resting recording. We train a model to predict that score from the EEG. Its quality is measured by **MAE** (mean absolute error, in Focus points; lower is better). Guessing the middle value every time gives MAE 24.2.
 
-- **Input.** Each 4 s window becomes a log power spectrum in fixed 1 Hz bins from 1 to 30 Hz (Fp1 and Fp2). The bins are measured in Hz, so they look the same at 160, 100, 80 and 320 Hz. The model also sees the same spectrum minus the person's own resting (calibration) spectrum, as in Experiment 4. Two compact versions with PCA (6 and 12 components) were tried as comparisons.
-- **Unchanged from Experiments 3 and 4:** data, windows, Focus labels, the 45 / 10 / 9 participant split, training recipe, calibration idea. Models are trained at 160 Hz only and run frozen at the other rates.
-- **Selection** on the 10 validation participants only. Test (9 participants) was used once, afterwards.
-- **No-model checks first.** We recomputed the eight Focus features after resampling and compared four resampling methods (Experiment 3's default, scipy polyphase, FFT, and a sharper filter).
+**Where Experiment 4 left us.** Models that read the raw EEG samples, helped by a **calibration** (each prediction also sees that person's own resting recording), reached test MAE 11.3 to 13.4 at 160 Hz. Two problems remained: the error is still high, and the same model got worse when fed EEG at other sampling rates (100 Hz: 14 to 16, 80 Hz: 16 to 17, 320 Hz: 17 to 19).
 
-Plan and protocol: [`PLAN.md`](PLAN.md).
+**What the supervisor said.** Give the model *features* instead of raw EEG values. Try something like PCA (the eigenvalues and eigenvectors with the most variation). Try different ways of resampling that lose little information. And find out "what is affecting most".
 
-## 3. Key findings
+**How we understood it (agreed with you).**
+- Training stays at **160 Hz only**. The other sampling rates are not for training. They are only a tool to see which information is lost.
+- The aim is a **lower MAE at 160 Hz**.
+- PCA was only an example. We should try several feature and selection methods and explain why each was chosen.
 
-**Test MAE (Focus points; 9 participants). The Experiment 5 model is trained at 160 Hz and run unchanged at the others:**
+## 2. Plain-language glossary
 
-| Model | 160 Hz | 100 Hz | 80 Hz | 320 Hz |
+| Term | Meaning here |
+|---|---|
+| Calibration | The model is also given the person's own resting recording (about one minute, eyes open). The resting spectrum or feature values are subtracted from every task window, so the model sees "how different is this window from this person's rest". The Focus labels are computed against the same resting recording, so calibration gives the model the reference the labels use. |
+| Spectrum | How much EEG power there is at each frequency (1 Hz wide bins, 1 to 30 Hz), on a log scale, per channel. Measured in Hz, so it means the same thing at any sampling rate. |
+| Band power | Total power in a named frequency band: delta 0.5-4, theta 4-8, alpha 8-13, beta 13-30 (also low and high beta), gamma 30-45 Hz. The Focus formula is built from these. |
+| Entropy | How spread out or irregular the signal's energy is. The formula uses two: spectral entropy and wavelet entropy. |
+| PCA | Finds the directions in which the inputs vary most and keeps the top few. It does not look at Focus, so it can keep variation that is irrelevant and drop variation that matters. |
+| PLS (partial least squares) | Like PCA, but chooses the directions that best predict Focus. |
+| Ablation | Remove one piece of information and see how much the error rises. A big rise means that piece mattered. |
+| Upper bound | A deliberately "too easy" test. Giving the model the formula's own eight inputs lets it relearn the formula, so a near-zero error only shows the label is an exact function of those inputs. |
+
+## 3. Part A: does a rate-independent input fix the sampling-rate problem?
+
+**Why.** A raw-EEG network counts in samples, and 4 seconds contains a different number of samples at each rate. A spectrum in Hz does not have that problem.
+
+**What we did.**
+1. Turned each 4 s window into a log spectrum (1 to 30 Hz, both channels), plus the same spectrum minus the person's resting spectrum (120 numbers). Two compressed versions with PCA (6 and 12 components) were tried as comparisons.
+2. Everything else is unchanged from Experiments 3 and 4: data, windows, labels, the 45 / 10 / 9 participant split, training recipe. Selection used the 10 validation participants only.
+3. Without any model, we recomputed the eight Focus features after resampling the same windows to 100, 80 and 320 Hz and compared four resampling methods.
+
+**Results.**
+
+| Model (trained at 160 Hz only) | Val MAE | Test 160 | Test 100 | Test 80 | Test 320 |
+|---|---|---|---|---|---|
+| Spectrum input (selected) | 9.19 | 13.92 | 13.92 | 13.92 | 13.92 |
+| Spectrum + PCA 12 | 12.56 | 16.25 | 16.25 | 16.25 | 16.25 |
+| Spectrum + PCA 6 | 13.26 | 16.18 | 16.18 | 16.18 | 16.18 |
+| ShallowFBCSPNet (Exp. 4, raw EEG) | 14.11 | 11.28 | 14.53 | 16.27 | 18.01 |
+| EEGNet (Exp. 4, raw EEG) | 14.77 | 13.19 | 14.45 | 16.03 | 19.11 |
+
+How much each Focus feature changes when the same window is resampled (median relative change):
+
+| Feature | 100 Hz | 80 Hz | 320 Hz |
+|---|---|---|---|
+| EI, TBR, MWI, alpha, beta, theta | 0.04 % or less | 0.04 % or less | 0.04 % or less |
+| Spectral entropy | 0.28 % | 1.41 % | 0.01 % |
+| **Wavelet entropy** | **15.7 %** | **22.7 %** | **28.1 %** |
+| Focus change caused by this alone (MAE) | 4.0 | 5.9 | 5.1 |
+
+**Interpretation.**
+- The spectrum model gives the same error at all four rates (the numbers differ only in the third decimal). The rate problem is solved *for the model*.
+- Six of the eight Focus features hardly change with the rate. **Wavelet entropy changes a lot**, because its four wavelet levels cover different frequencies at each rate. Pushing resampled features through the formula changes Focus by 4 to 6 points with no model involved. So part of Experiment 4's drop at other rates comes from the *formula*, not only from the models. This is a likely explanation but it was not tested directly.
+- The choice of resampling method hardly matters: the four methods differ by less than 0.2 Focus points. So the mentor's "downsample so that little information is lost" is already satisfied by any reasonable filter. The loss is in the feature definition, not the filter.
+- The spectrum model was better on validation (9.19 against 13.8 to 14.9) but **not better on test at 160 Hz** (13.92 against 11.3 to 13.4). With 10 and 9 participants this gap can be chance (see Part B, Section 4).
+
+## 4. Part B: lowering the 160 Hz error, and finding what matters
+
+**Why.** This is the main goal. We compared 18 input variants. Each was chosen for a reason (column "why" in the report). All are trained at 160 Hz with calibration on the same split. Selection used validation MAE averaged over 3 seeds, only among the groups *feature* and *reduce*.
+
+| Variant | Inputs | Val MAE | Test MAE | Why we tried it |
 |---|---|---|---|---|
-| Spectrum input (selected) | 13.92 | 13.92 | 13.92 | 13.92 |
-| Spectrum + PCA 12 | 16.25 | 16.25 | 16.25 | 16.25 |
-| Spectrum + PCA 6 | 16.18 | 16.18 | 16.18 | 16.18 |
-| ShallowFBCSPNet (Exp. 4) | 11.28 | 14.53 | 16.27 | 18.01 |
-| EEGNet (Exp. 4) | 13.19 | 14.45 | 16.03 | 19.11 |
-| LSTM 1 (Exp. 4) | 12.02 | 14.96 | 16.91 | 16.86 |
+| Full spectrum (selected) | 120 | 9.19 | 13.92 | Reference |
+| Band powers | 16 | 9.94 | 13.31 | Focus is built from band powers |
+| **Band powers + entropies** | 20 | 9.91 | **9.89** | The formula also uses two entropies |
+| Spectrum + band powers + entropies | 140 | 9.64 | 13.15 | Everything |
+| PCA 12 / 24 / 40 | 12 / 24 / 40 | 12.56 / 10.06 / 9.47 | 16.25 / 14.01 / 13.83 | Mentor's example: keep directions of largest variation |
+| PLS 8 / 16 | 8 / 16 | 9.87 / 9.62 | 13.15 / 12.67 | Keep directions that predict Focus |
+| Top inputs by correlation 20 / 40 | 20 / 40 | 16.29 / 15.74 | 17.39 / 18.29 | Simple supervised selection |
+| Formula's own 8 features (upper bound) | 8 | 0.27 | 0.32 | Shows the label is an exact function of them. Not a result |
+| Constant guess | – | – | 24.22 | Floor for comparison |
 
-A constant guess scores 24.2. The spectrum model's MAE differs between rates only in the third decimal.
+**Which information does the error depend on (ablations, validation MAE; full spectrum is 9.19)?**
 
-**Validation (160 Hz, 3 seeds):** spectrum input MAE 9.19 (correlation 0.91); PCA-12 12.56; PCA-6 13.26. For comparison, the Experiment 4 models were 13.8 to 14.9.
+| Removed | MAE | Change |
+|---|---|---|
+| Calibration (resting spectrum subtraction) | 21.73 | **+12.54** |
+| Only the difference from rest kept (raw spectrum removed) | 12.11 | +2.92 |
+| Fp2 removed (Fp1 only) | 11.53 | +2.34 |
+| 21 to 30 Hz removed | 11.27 | +2.08 |
+| Delta (1 to 3 Hz) removed | 10.52 | +1.33 |
+| Fp1 removed (Fp2 only) | 9.06 | –0.13 |
 
-1. **The spectrum model is essentially unaffected by the sampling rate.** The Experiment 4 models lost 3 to 7 points at the other rates; this one loses nothing measurable.
-2. **It is not clearly more accurate at 160 Hz on test.** Test MAE is 13.9 against 11.3 to 13.4 for the Experiment 4 models, and the intervals include zero. On validation it is better. With 10 validation and 9 test participants, that gap is partly chance. Its advantage is at the other rates, where it is 0.5 to 5 points better in most comparisons, with a few clearly better (for example versus LSTM 1 at 80 Hz, interval excludes zero).
-3. **PCA did not help.** Both PCA versions are worse than the full spectrum.
-4. **Which resampler does not matter much.** The four methods differ by less than 0.2 Focus points at each rate.
-5. **Most Focus features hardly change with the rate.** Theta, alpha, beta, EI, TBR and MWI change by 0.03 % or less. Spectral entropy changes by up to 1.4 % at 80 Hz. **Wavelet entropy changes by 16 to 28 %** at the other rates, because its four wavelet levels cover different frequencies at each rate. Recomputing the formula after resampling changes Focus by about 4 to 6 points on its own. So part of the drop seen in Experiment 4 may come from the formula's own sensitivity to the rate, not from the models. That reading is likely but was not tested directly.
+**Interpretation, in simple terms.**
+1. **Calibration is by far the most important piece of information.** Without it the model cannot tell a naturally high-power person from a focused one. This is why a short, good calibration on the band matters so much.
+2. **Features lowered the validation error by 4 to 5 points** compared with raw EEG (about 9 against 14). A small network learns from band-like features more easily than from raw samples.
+3. **PCA at 12 components throws away what matters** (12.56). At 40 components it is as good as the full spectrum. PLS keeps the useful directions with far fewer numbers (9.87 with 8). This is the practical answer to "when to use PCA or something else": PCA when you just need to shrink without caring about the target, PLS when the target is known.
+4. **Picking the inputs most correlated with Focus failed** (about 16). Neighbouring frequency bins are almost copies of each other, so it keeps many near-duplicates and loses variety.
+5. **High frequencies and delta carry information:** removing 21 to 30 Hz costs 2.1 points, delta 1.3. Fp2 alone is as good as both channels, so Fp1 adds little on validation.
+6. **The formula's own eight features give an error near zero.** That is the formula being relearned, not focus being predicted from EEG. Please check with the supervisor whether such inputs are allowed. We keep them only as an upper bound.
+7. **Why test and validation disagree.** The validation rule picked the full spectrum (test 13.92, no better than Experiment 4). Two test participants, S051 (error 28.6) and S058 (18.8), are far worse than every validation participant and explain much of the gap. Band powers + entropies scored 9.89 on test (correlation 0.915) but only 9.91 on validation, and was seen *after* the test run. It is a lead, not a result. Part C below is designed to settle it.
 
-## 3b. Part B: lowering the 160 Hz error (trained and tested at 160 Hz only)
+## 5. Part C: confirming the lead with cross-validation (code ready, results to be added)
 
-Full tables and the reason for each choice are in `results/part_b_160hz/report.md`. In short, 18 input variants were compared on validation (3 seeds each):
+**Why.** One validation set of 10 people and one test set of 9 people are too small to decide between variants that differ by a few points. Part C splits the 55 train and validation participants into 5 groups *by participant*. Each person is predicted by a model that never saw them. Every variant then has an error for all 55 people, and a participant-level bootstrap gives an interval for the difference to the full spectrum. The test participants are not used for any decision.
 
-- **Calibration matters most.** Without the resting-spectrum subtraction the validation MAE goes from 9.2 to 21.7.
-- **Which information the error depends on** (validation, MAE change when removed): the 21–30 Hz range +2.1, delta (1–3 Hz) +1.3, Fp1 channel (keeping only Fp2) –0.1, so Fp2 alone is as good as both channels.
-- **Compression:** PCA with 12 components is clearly worse (12.6), 40 components is about as good as the full spectrum (9.5). PLS, which picks directions that predict Focus, reaches 9.9 with only 8 inputs and 9.6 with 16, so it keeps more of what matters than PCA at small sizes. Choosing the inputs most correlated with Focus did worst (15.7–16.3), probably because it keeps many near-identical neighbouring bins.
-- **Feature sets:** band powers (16 inputs) 9.9, band powers plus entropies (20 inputs) 9.9, full spectrum (120 inputs) 9.2. Nothing got below about 9 on validation without the formula's own inputs.
-- **Upper bound:** giving the model the formula's own 8 inputs gives 0.27 MAE. That only shows the label is an exact function of those inputs, so it is not a result.
+**Variants.** The Part B feature sets plus: (a) *bands_ext*, band powers and entropies plus 14 extra features that are not Focus-formula inputs (relative powers, Hjorth complexity, coherence, FAA, kurtosis, corrected theta and beta), and (b) **short calibrations** that use only the first 15 or 8 resting windows (about 32 s or 18 s) instead of the whole recording. Then three seeds of the cross-validation winner are averaged and the test set is looked at once more.
 
-**Selection and test.** The validation-only rule picked the full spectrum (val 9.19, test 13.92), which did not beat the raw-EEG models of Experiment 4 on test (11.3–13.4). One non-selected variant stands out on test: band powers plus entropies had test MAE 9.89 and Pearson 0.915, but this was seen after the test run and was not chosen by validation, so it is a lead to confirm (for example with cross-validation over participants), not a result. Two test participants (S051 and S058) have much larger errors than all validation participants under the selected model, which explains part of the validation-to-test gap.
+**How to run:** open `notebooks/run_part_c_on_colab.ipynb` in Colab and run the three code cells (about 30 to 45 minutes). It writes `results/part_c_cv/report.md`. See Section 8.
 
-## 4. Limitations
+## 6. What to do next
 
-- The spectrum contains the information the Focus formula uses, so this shows that the representation is rate-robust, not independent evidence about focus.
-- Focus is formula-derived, and the calibration recording is the same kind of recording that defines it.
-- Only 9 test and 10 validation participants. Training at several rates (augmentation) was not tried.
-- Diagnostic features were recomputed on 4 s windows that were resampled one by one; Experiments 3 and 4 resampled whole recordings.
-- PhysioNet motor-task data, not CalmSync hardware. A shorter calibration was not tested.
-- The repository holds the report, selection and diagnostics. The per-model test predictions (`final/`) and training checkpoints (`runs/`) stayed in the Drive folder `exp5_results` and are not in the repo.
+1. **Run Part C** and read its report. If band powers + entropies is not clearly better than the full spectrum in the cross-validation, its good test number was luck of which 9 people were tested.
+2. **Ask the supervisor** whether the formula's own features may be used as inputs. If yes, the error is near zero but the model has only relearned the formula. If no, the realistic target is about 9 to 10 MAE.
+3. **Short calibration.** Part C shows how much error a 15 or 8 window calibration costs. The real band will have a short calibration.
+4. **Fix wavelet entropy for other rates** by defining its bands in Hz instead of decomposition levels. This would remove most of the rate-related error that comes from the formula.
+5. **More participants and features.** More resting-state variety and features beyond the formula's eight would make low error mean more than relearning the formula.
 
-## 5. Reproducibility
+## 7. Limitations
+
+- Focus is formula-derived. Calibration uses the same kind of resting recording that defines it. Low error does not prove the model measures real attention.
+- Only 10 validation and 9 test participants in Parts A and B. Differences of a point or less are not reliable.
+- PCA, PLS and correlation selection were each tried at a few sizes, not tuned.
+- Window-level resampling was used for the Part A diagnostics. Experiments 3 and 4 resampled whole recordings.
+- PhysioNet motor-task data at 160 Hz is a stand-in for the CalmSync band (about 240 Hz). A real short calibration was not tested.
+- The repository holds reports, selections and diagnostics. Per-model test predictions (Part A `final/`) and checkpoints (`runs/`) stayed in the Drive folder `exp5_results`.
+
+## 8. Files and reproducibility
 
 | Content | Location |
 |---|---|
-| Full report with all tables | [`results/report.md`](results/report.md) |
+| Part A report (rate robustness, resampler comparison) | [`results/report.md`](results/report.md) |
+| Part B report (all 18 variants, ablations, per-participant errors) | [`results/part_b_160hz/report.md`](results/part_b_160hz/report.md) |
+| Part C report (cross-validation) | `results/part_c_cv/report.md` (added after the run) |
 | Configuration | [`config/experiment.yaml`](config/experiment.yaml) |
-| Code | [`src/focus_spec/`](src/focus_spec) (`diagnostics.py` resampling checks, `spectral.py` input, model, training) |
-| Tests (9) | [`tests/`](tests) |
-| Validation selection | [`results/selection.json`](results/selection.json), [`results/validation_all_runs.csv`](results/validation_all_runs.csv) |
-| Feature and Focus change by rate and resampler | [`results/feature_change_by_rate.csv`](results/feature_change_by_rate.csv), [`results/focus_change_from_resampling.csv`](results/focus_change_from_resampling.csv) |
-| Provenance | [`results/`](results) (`data_checks.json`, `baseline_window_check.csv`, `environment.json`, `config_resolved.yaml`, `exp5_log.txt`) |
-| Colab | [`notebooks/run_on_colab.ipynb`](notebooks/run_on_colab.ipynb), [`launch_colab.py`](launch_colab.py) |
+| Code | [`src/focus_spec/`](src/focus_spec): `diagnostics.py` (Part A checks), `spectral.py` (spectrum model), `ladder.py` (Part B), `cv.py` (Part C) |
+| Tests (12) | [`tests/`](tests) |
+| Colab, Parts A and B | [`notebooks/run_on_colab.ipynb`](notebooks/run_on_colab.ipynb) |
+| Colab, Part C | [`notebooks/run_part_c_on_colab.ipynb`](notebooks/run_part_c_on_colab.ipynb) |
 
-Run: `PYTHONPATH=src python -m focus_spec.run all --raw <raw> --work <work> --results results` (needs PhysioNet access). Experiment 3 and 4 result files are hash-checked before and after the run.
+Run: `PYTHONPATH=src python -m focus_spec.run all|partc --raw <raw> --work <work> --results results` (needs PhysioNet access). Experiment 3 and 4 result files are hash-checked before and after every run. Test windows can only be read by the final steps.

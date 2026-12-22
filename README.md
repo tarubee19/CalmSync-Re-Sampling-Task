@@ -214,9 +214,11 @@ A constant guess scores 24.2 and the uncalibrated Experiment 3 LSTM about 21.5, 
 
 Details: [Experiment 4 report](experiments/experiment-04-focus-eeg-architectures/results/report.md) and [Experiment 4 README](experiments/experiment-04-focus-eeg-architectures/README.md).
 
-## 11. Experiment 5: rate-independent spectrum inputs
+## 11. Experiment 5: features instead of raw EEG, and how low can the 160 Hz error go?
 
-Following a supervisor suggestion, the model reads a log power spectrum in fixed 1 Hz bins (1–30 Hz) plus the person's own resting spectrum, instead of raw EEG samples. Trained at 160 Hz only and run unchanged at other rates (test MAE in Focus points, 9 participants):
+Following supervisor advice, the models read features (a log power spectrum in fixed Hz bins, or band powers and entropies) plus the person's own resting recording, instead of raw EEG samples. Training is at 160 Hz only. Other rates are used only to see which information is lost.
+
+**Part A, rate robustness** (test MAE in Focus points, 9 participants, trained at 160 Hz):
 
 | Model | 160 Hz | 100 Hz | 80 Hz | 320 Hz |
 |---|---|---|---|---|
@@ -224,4 +226,8 @@ Following a supervisor suggestion, the model reads a log power spectrum in fixed
 | ShallowFBCSPNet (Experiment 4) | 11.28 | 14.53 | 16.27 | 18.01 |
 | EEGNet (Experiment 4) | 13.19 | 14.45 | 16.03 | 19.11 |
 
-The spectrum model is essentially unaffected by the sampling rate, but it is not clearly more accurate at 160 Hz. The spectrum contains what the Focus formula uses, so this shows rate-robustness of the representation, not independent evidence about focus. Details: [Experiment 5 README](experiments/experiment-05-focus-spectrum-features/README.md).
+The spectrum model is unaffected by the sampling rate. Six of the eight Focus features barely change with the rate, but wavelet entropy changes by 16 to 28 %, which alone shifts Focus by 4 to 6 points. So part of Experiment 4's drop comes from the formula, not the models. The resampling method hardly matters.
+
+**Part B, lower error at 160 Hz** (18 input variants, validation MAE averaged over 3 seeds): features cut validation MAE from about 14 (raw EEG) to about 9 to 10. Calibration is the most important information (removing it raises MAE from 9.2 to 21.7). PCA with 12 components loses what matters, while PLS keeps it with 8 inputs. On the 9 test participants the validation-selected spectrum model did not beat Experiment 4 (13.9 against 11.3 to 13.4), but band powers plus entropies scored 9.9. That variant was not chosen by validation, so it is a lead to confirm, which Part C (participant cross-validation, code and Colab notebook included) is designed to do.
+
+The spectrum contains what the Focus formula uses, and giving the formula's own features gives near-zero error, so the results show what information matters, not independent evidence about focus. Details, tables and interpretation: [Experiment 5 README](experiments/experiment-05-focus-spectrum-features/README.md).

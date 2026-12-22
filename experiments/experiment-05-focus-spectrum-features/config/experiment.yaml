@@ -19,3 +19,9 @@ diagnostics:
   methods: [exp3_default, polyphase_kaiser, fft, sharp_polyphase]
 part_b:               # Part B: 160 Hz only, feature ladder / reducers / ablations (see src/focus_spec/ladder.py)
   results_dir: part_b_160hz
+part_c:               # Part C: participant-grouped cross-validation on train + validation participants (test participants unused for decisions)
+  results_dir: part_c_cv
+  folds: 5
+  inner_val_fraction: 0.15   # share of each fold's training participants kept for early stopping
+  seed: 20261215
+  bootstrap_n: 2000

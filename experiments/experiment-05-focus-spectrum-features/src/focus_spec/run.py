@@ -16,13 +16,13 @@ import scipy
 import torch
 import yaml
 
-from . import diagnostics, ladder, ladder_report, report, spectral
+from . import cv, cv_report, diagnostics, ladder, ladder_report, report, spectral
 from .common import Bundle, ROOT, hashes, load_cfg
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["prepare", "diagnose", "train", "select", "final", "report", "partb", "all"])
+    ap.add_argument("step", choices=["prepare", "diagnose", "train", "select", "final", "report", "partb", "partc", "all"])
     ap.add_argument("--config", default=str(ROOT / "config/experiment.yaml"))
     ap.add_argument("--raw", default=str(ROOT / "data_raw"))
     ap.add_argument("--work", default=str(ROOT / "data_work"))
@@ -35,7 +35,7 @@ def main(argv=None):
     before = {"exp3": hashes(exp3), "exp4": hashes(exp4) if exp4.exists() else {}}
     bundle = Bundle(exp3, a.work, cfg)
     cache: dict = {}
-    todo = ["prepare", "diagnose", "train", "select", "final", "report", "partb"] if a.step == "all" else [a.step]
+    todo = ["prepare", "diagnose", "train", "select", "final", "report", "partb"] if a.step == "all" else ["prepare", "partc"] if a.step == "partc" else [a.step]
     for step in todo:
         print(f"=== {step} ===", flush=True)
         if step == "prepare":
@@ -57,6 +57,14 @@ def main(argv=None):
                 spectral.vs_experiment4(cfg, out)
         elif step == "report":
             print(report.write(out, cfg))
+        elif step == "partc":
+            oc, ob = out / cfg["part_c"]["results_dir"], out / cfg["part_b"]["results_dir"]; oc.mkdir(exist_ok=True)
+            df = cv.run_cv(bundle, cfg, oc, ob, print)
+            summ = cv.summarise(df, cfg, oc)
+            print(summ.round(3).to_string(index=False), flush=True)
+            if not (oc / "cv_winner_test.json").exists():
+                print(cv.final_c(bundle, cfg, oc, summ, ob), flush=True)
+            print(cv_report.write(oc, cfg), flush=True)
         elif step == "partb":
             ob = out / cfg["part_b"]["results_dir"]; ob.mkdir(exist_ok=True)
             print("formula check", ladder.formula_check(bundle, cfg, ob), flush=True)

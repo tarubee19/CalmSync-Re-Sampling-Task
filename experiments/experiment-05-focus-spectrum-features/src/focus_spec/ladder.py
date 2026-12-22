@@ -43,7 +43,9 @@ VARIANTS = [
     ("abl_no_delta", "spec_no_delta", "none", "ablation", False, "Remove 1-3 Hz (delta)"),
 ]
 INFO = {v[0]: v for v in VARIANTS}
-FEAT_COLS = 18          # 0-7 log10 band powers + RMS, 8-9 entropies, 10-17 the formula's eight raw features (f3.NAMES order)
+EXTRA = ["rel_delta", "rel_theta", "rel_alpha_avg", "theta_alpha", "low_high_beta", "high_beta_share", "FAA",
+         "kurtosis_avg", "hjorth_complexity_avg", "coh_theta", "coh_alpha", "coh_beta", "theta_c", "beta_c"]   # not Focus-formula inputs
+FEAT_COLS = 18 + len(EXTRA)   # 0-7 log10 band powers + RMS, 8-9 entropies, 10-17 the formula's eight raw features (f3.NAMES order), 18+ EXTRA
 
 
 # ---------------------------------------------------------------- features
@@ -62,7 +64,7 @@ def _vec(w: np.ndarray, cfg: dict) -> np.ndarray:
         return np.full(FEAT_COLS, np.nan)
     v["spectral_entropy"], v["wavelet_entropy"] = v["spectral_entropy_avg"], v["wavelet_entropy_fp1"]
     bands = [np.log10(max(v[k], 1e-12)) for k in ("delta", "theta", "alpha", "beta", "low_beta", "high_beta", "gamma", "rms_avg")]
-    return np.array(bands + [v["spectral_entropy_avg"], v["wavelet_entropy_fp1"]] + [v[n] for n in f3.NAMES], float)
+    return np.array(bands + [v["spectral_entropy_avg"], v["wavelet_entropy_fp1"]] + [v[n] for n in f3.NAMES] + [v[n] for n in EXTRA], float)
 
 
 def _chunk(x: np.ndarray, cfg: dict) -> np.ndarray:
@@ -76,7 +78,7 @@ def window_features(x: np.ndarray, cfg: dict) -> np.ndarray:
 
 def feats(bundle: Bundle, split: str, cfg: dict, allow_test: bool = False):
     """(task features N x 18, {participant: baseline features n x 18}); cached next to the windows."""
-    f = bundle.work / f"ladder_feats_{split}.npz"
+    f = bundle.work / f"ladder_feats2_{split}.npz"
     if f.exists():
         z = np.load(f)
         return z["task"], {k[5:]: z[k] for k in z.files if k.startswith("base_")}
@@ -87,28 +89,33 @@ def feats(bundle: Bundle, split: str, cfg: dict, allow_test: bool = False):
     return task, base
 
 
-def _calibrate(task, base, bundle, split, cols):
+def _calibrate(task, base, bundle, split, cols, k=None):
     pid = bundle.meta(split).participant
-    mean_b = {p: b[:, cols].mean(0) for p, b in base.items()}
+    mean_b = {p: b[:k][:, cols].mean(0) for p, b in base.items()}      # k = use only the first k resting windows (short calibration)
     ref = np.stack([mean_b[p] for p in pid])
     return np.concatenate([task[:, cols] - ref, task[:, cols]], 1)
 
 
 def raw_inputs(bundle: Bundle, split: str, cfg: dict, kind: str, allow_test: bool = False) -> np.ndarray:
-    """Calibrated, unscaled model inputs for the 160 Hz task windows of a split."""
+    """Calibrated, unscaled model inputs for the 160 Hz task windows of a split.
+    ``kind`` may end in ``@k`` (e.g. ``bands_entropy@15``): calibrate with only the first k resting windows."""
+    k = None
+    if "@" in kind:
+        kind, ks = kind.split("@"); k = int(ks)
     if kind == "formula8":
         task, base = feats(bundle, split, cfg, allow_test)
         pid = bundle.meta(split).participant.to_numpy()
         stats = {p: f3.baseline_stats(b[:, 10:18]) for p, b in base.items()}
         med = np.stack([stats[p][0] for p in pid]); mad = np.stack([stats[p][1] for p in pid])
         return f3.robust_z(task[:, 10:18], med, mad).astype(np.float32)
-    if kind in ("bands", "bands_entropy", "spectrum_all"):
+    if kind in ("bands", "bands_entropy", "bands_ext", "spectrum_all"):
         task, base = feats(bundle, split, cfg, allow_test)
-        x = _calibrate(task, base, bundle, split, list(range(8 if kind == "bands" else 10)))
+        cols = list(range(8)) if kind == "bands" else list(range(10)) if kind in ("bands_entropy", "spectrum_all") else list(range(10)) + list(range(18, FEAT_COLS))
+        x = _calibrate(task, base, bundle, split, cols, k)
         if kind == "spectrum_all":
-            x = np.concatenate([S.calibrated(bundle, split, 160, cfg, allow_test), x], 1)
+            x = np.concatenate([_spec(bundle, split, cfg, allow_test, k), x], 1)
         return x.astype(np.float32)
-    x = S.calibrated(bundle, split, 160, cfg, allow_test)
+    x = _spec(bundle, split, cfg, allow_test, k)
     if kind == "spectrum":
         return x
     nb = cfg["spec"]["fmax_hz"] - cfg["spec"]["fmin_hz"] + 1
@@ -116,6 +123,16 @@ def raw_inputs(bundle: Bundle, split: str, cfg: dict, kind: str, allow_test: boo
     keep = {"spec_nocal": blk == 1, "spec_cal_only": blk == 0, "spec_fp1": ch == 0, "spec_fp2": ch == 1,
             "spec_le20": fr <= 20, "spec_no_delta": fr >= 4}[kind]
     return x[:, keep]
+
+
+def _spec(bundle, split, cfg, allow_test, k):
+    if k is None:
+        return S.calibrated(bundle, split, 160, cfg, allow_test)
+    sp = cfg["spec"]
+    s = S.log_spectrum(bundle.windows(split, 160, allow_test), 160, sp["fmin_hz"], sp["fmax_hz"])
+    base = {p: S.log_spectrum(w[:k], 160, sp["fmin_hz"], sp["fmax_hz"]).mean(0) for p, w in bundle.baseline(split, 160, allow_test).items()}
+    b = np.stack([base[p] for p in bundle.meta(split).participant])
+    return np.concatenate([(s - b).reshape(len(s), -1), s.reshape(len(s), -1)], 1)
 
 
 # ---------------------------------------------------------------- reducers

@@ -159,3 +159,28 @@ def test_formula_check_runs(world, tmp_path):
     cfg, b, _ = world
     r = L.formula_check(b, copy.deepcopy(cfg), tmp_path)
     assert np.isfinite(r["MAE_formula_vs_label"])
+
+
+def test_part_c_cv_runs_and_never_loads_test(world, tmp_path):
+    from focus_spec import cv, cv_report, ladder as L
+    cfg, b, res = world
+    cfg = copy.deepcopy(cfg)
+    cfg["train"] = {**cfg["train"], "max_epochs": 2, "patience": 2, "batch": 32}
+    cfg["part_c"] = {"results_dir": "c", "folds": 3, "inner_val_fraction": 0.3, "seed": 1, "bootstrap_n": 50}
+    cfg["part_b"] = {"results_dir": "b"}
+    cv.CV_VARIANTS[:] = [v for v in cv.CV_VARIANTS if v[0] in ("spectrum", "bands_entropy", "bands_ext", "bands_entropy_cal15", "spectrum+pls16")]
+    for f in b.work.glob("S007*"): f.rename(f.with_suffix(".hidden"))
+    for f in b.work.glob("S008*"): f.rename(f.with_suffix(".hidden"))
+    out, ob = tmp_path / "c", tmp_path / "b"; out.mkdir(); ob.mkdir()
+    df = cv.run_cv(b, cfg, out, ob, lambda *_: None)
+    assert set(df.participant) == {f"S{i:03d}" for i in range(1, 7)}               # train + val only, test participants absent
+    assert df.groupby("variant").participant.nunique().eq(6).all()
+    s = cv.summarise(df, cfg, out)
+    assert {"diff_vs_spectrum", "diff_ci_low"} <= set(s.columns) and (s.CV_MAE > 0).all()
+    for f in list(b.work.glob("*.hidden")): f.rename(f.with_suffix(".npz"))
+    w = cv.final_c(b, cfg, out, s, ob)
+    assert w["winner"] in set(s.variant) and len(w["single_seed_test_MAE"]) == 1 + len(cfg["extra_seeds"])
+    assert L.raw_inputs(b, "val", cfg, "bands_ext").shape[1] == 2 * (10 + len(L.EXTRA))
+    k8 = L.raw_inputs(b, "val", cfg, "bands_entropy@3"); kall = L.raw_inputs(b, "val", cfg, "bands_entropy")
+    assert k8.shape == kall.shape and not np.allclose(k8, kall)
+    assert "Part C" in cv_report.write(out, cfg).read_text()
