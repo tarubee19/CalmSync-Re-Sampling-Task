@@ -98,19 +98,43 @@ How much each Focus feature changes when the same window is resampled (median re
 6. **The formula's own eight features give an error near zero.** That is the formula being relearned, not focus being predicted from EEG. Please check with the supervisor whether such inputs are allowed. We keep them only as an upper bound.
 7. **Why test and validation disagree.** The validation rule picked the full spectrum (test 13.92, no better than Experiment 4). Two test participants, S051 (error 28.6) and S058 (18.8), are far worse than every validation participant and explain much of the gap. Band powers + entropies scored 9.89 on test (correlation 0.915) but only 9.91 on validation, and was seen *after* the test run. It is a lead, not a result. Part C below is designed to settle it.
 
-## 5. Part C: confirming the lead with cross-validation (code ready, results to be added)
+## 5. Part C: confirming the lead with cross-validation (done)
 
-**Why.** One validation set of 10 people and one test set of 9 people are too small to decide between variants that differ by a few points. Part C splits the 55 train and validation participants into 5 groups *by participant*. Each person is predicted by a model that never saw them. Every variant then has an error for all 55 people, and a participant-level bootstrap gives an interval for the difference to the full spectrum. The test participants are not used for any decision.
+**Why.** One validation set of 10 people and one test set of 9 people are too small to decide between variants that differ by a few points. Part C splits the 55 train and validation participants into 5 groups *by participant*. Each person is predicted by a model that never saw them, so every variant has an error for all 55 people. A participant-level bootstrap gives an interval for the difference to the full spectrum. The test participants are not used for any decision.
 
-**Variants.** The Part B feature sets plus: (a) *bands_ext*, band powers and entropies plus 14 extra features that are not Focus-formula inputs (relative powers, Hjorth complexity, coherence, FAA, kurtosis, corrected theta and beta), and (b) **short calibrations** that use only the first 15 or 8 resting windows (about 32 s or 18 s) instead of the whole recording. Then three seeds of the cross-validation winner are averaged and the test set is looked at once more.
+**New variants.** (a) *bands_ext*: band powers and entropies plus 14 features that are not Focus-formula inputs (relative powers, Hjorth complexity, coherence, FAA, kurtosis, corrected theta and beta). (b) **`_rz` calibration**: each value is scaled by the person's own resting median and spread (the formula's own style of baseline) instead of only subtracting the resting average. (c) **Short calibrations** that use only the first 15 or 8 resting windows (about 32 s or 18 s).
 
-**How to run:** open `notebooks/run_part_c_on_colab.ipynb` in Colab and run the three code cells (about 30 to 45 minutes). It writes `results/part_c_cv/report.md`. See Section 8.
+**Results (cross-validated MAE over 55 participants; full table in `results/part_c_cv/report.md`).**
+
+| Variant | CV MAE | Difference to spectrum (95 % interval) |
+|---|---|---|
+| bands_ext_rz (best) | 9.23 | -1.04 (-3.18 to 0.93) |
+| Spectrum + PCA 40 | 9.55 | -0.72 (-1.51 to -0.09), reliable |
+| Spectrum + band powers + entropies | 9.94 | -0.33 (-1.21 to 0.44) |
+| Spectrum (reference) | 10.27 | – |
+| Band powers only | 10.27 | 0.00 |
+| Band powers + entropies (the Part B lead) | 10.90 | +0.63 (-0.74 to 1.87) |
+| bands_ext | 10.97 | +0.70 |
+| PLS 16 | 11.66 | +1.39, reliably worse |
+| bands_ext_rz, first 15 resting windows only | 10.91 | +0.64 |
+| bands_entropy, first 8 resting windows only | 13.84 | +3.57, reliably worse |
+| Spectrum with per-bin z-score | 13.40 | +3.13, reliably worse |
+| Constant guess | 26.43 | – |
+
+**Interpretation.**
+- **The Part B lead was not confirmed.** Band powers + entropies is not better than the spectrum in cross-validation. Its good test number was probably the luck of which 9 people were tested.
+- **Scaling by the person's own resting spread helps most.** `bands_ext_rz` has the lowest error, the lowest per-person average (8.85) and the best worst-case person (20.4 against 26.7). It is 1.7 points better than the same features without the scaling. This matches the main reason for the high error, that the formula is relative to each person's resting median and spread. The interval against the spectrum still includes 0, so this is a strong hint, not proof.
+- **PCA with 40 components** is the one variant reliably better than the full spectrum. PLS was reliably worse here, so its Part B validation result should not be trusted.
+- **A short calibration costs error:** about 1.7 points with 15 windows and about 3 with 8. The band needs a resting recording of at least about 30 s.
+- **Test participants:** the seed-averaged winner has test MAE 8.16 (correlation 0.92), against 11.3 to 13.4 for Experiment 4 and 13.9 for the Part B spectrum model. It was chosen by cross-validation, but the test set has now been seen twice, so 9.2 is the more honest estimate.
+
+**How to re-run:** `notebooks/run_part_c_on_colab.ipynb` (about 30 minutes).
 
 ## 6. What to do next
 
-1. **Run Part C** and read its report. If band powers + entropies is not clearly better than the full spectrum in the cross-validation, its good test number was luck of which 9 people were tested.
+1. **Use the person's resting median and spread as the calibration** (the `_rz` idea) in the next models, and test it with more participants. It is the most promising lever found so far.
 2. **Ask the supervisor** whether the formula's own features may be used as inputs. If yes, the error is near zero but the model has only relearned the formula. If no, the realistic target is about 9 to 10 MAE.
-3. **Short calibration.** Part C shows how much error a 15 or 8 window calibration costs. The real band will have a short calibration.
+3. **Short calibration.** Part C shows a 15-window calibration costs about 1.7 points and 8 windows about 3. Ask how long the real calibration will be.
 4. **Fix wavelet entropy for other rates** by defining its bands in Hz instead of decomposition levels. This would remove most of the rate-related error that comes from the formula.
 5. **More participants and features.** More resting-state variety and features beyond the formula's eight would make low error mean more than relearning the formula.
 
@@ -129,10 +153,10 @@ How much each Focus feature changes when the same window is resampled (median re
 |---|---|
 | Part A report (rate robustness, resampler comparison) | [`results/report.md`](results/report.md) |
 | Part B report (all 18 variants, ablations, per-participant errors) | [`results/part_b_160hz/report.md`](results/part_b_160hz/report.md) |
-| Part C report (cross-validation) | `results/part_c_cv/report.md` (added after the run) |
+| Part C report (cross-validation, `_rz` calibration, short calibration) | [`results/part_c_cv/report.md`](results/part_c_cv/report.md), [`cv_summary.csv`](results/part_c_cv/cv_summary.csv), [`cv_winner_test.json`](results/part_c_cv/cv_winner_test.json) |
 | Configuration | [`config/experiment.yaml`](config/experiment.yaml) |
 | Code | [`src/focus_spec/`](src/focus_spec): `diagnostics.py` (Part A checks), `spectral.py` (spectrum model), `ladder.py` (Part B), `cv.py` (Part C) |
-| Tests (12) | [`tests/`](tests) |
+| Tests (13) | [`tests/`](tests) |
 | Colab, Parts A and B | [`notebooks/run_on_colab.ipynb`](notebooks/run_on_colab.ipynb) |
 | Colab, Part C | [`notebooks/run_part_c_on_colab.ipynb`](notebooks/run_part_c_on_colab.ipynb) |
 
