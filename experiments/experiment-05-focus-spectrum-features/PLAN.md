@@ -3,7 +3,7 @@
 **Problem.** Experiments 3 and 4 gave models raw EEG samples. A model trained at 160 Hz gets worse at 100, 80 and 320 Hz because
 sample-based filters and memory no longer match the time scale.
 
-**Idea (supervisor suggestion).** Give the model features, not raw samples: something whose meaning does not depend on the sampling rate.
+**Idea.** Give the model features, not raw samples: something whose meaning does not depend on the sampling rate.
 
 **Choice of representation.** The Focus formula uses theta, alpha and beta power (4–30 Hz) plus two entropy measures.
 A log power spectrum in fixed 1 Hz bins (1–30 Hz, Welch with 1 s segments) is in Hz, so it is the same at every rate that keeps

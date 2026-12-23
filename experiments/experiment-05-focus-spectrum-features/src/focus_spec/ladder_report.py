@@ -33,7 +33,7 @@ def write(out: Path, cfg: dict, exp4: Path) -> Path:
     a = L.append
     a("# Experiment 5, Part B: which inputs give the lowest Focus error at 160 Hz?\n")
     a("## 1. What and why\n")
-    a("Following the mentor's advice, the model is given features instead of raw EEG samples, and several ways of picking or compressing features are tried "
+    a("The model is given features instead of raw EEG samples, and several ways of picking or compressing features are tried "
       "(PCA was only an example). Everything here is trained, selected and tested at **160 Hz only**, with the participant's own resting recording as calibration, "
       "on the same 45 / 10 / 9 participant split and Focus labels. Other sampling rates are not used in this part. The goal is a lower 160 Hz MAE and a clearer picture of "
       "which information the Focus score depends on.\n")

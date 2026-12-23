@@ -216,7 +216,7 @@ Details: [Experiment 4 report](experiments/experiment-04-focus-eeg-architectures
 
 ## 11. Experiment 5: features instead of raw EEG, and how low can the 160 Hz error go?
 
-Following supervisor advice, the models read features (a log power spectrum in fixed Hz bins, or band powers and entropies) plus the person's own resting recording, instead of raw EEG samples. Training is at 160 Hz only. Other rates are used only to see which information is lost.
+The models read features (a log power spectrum in fixed Hz bins, or band powers and entropies) plus the person's own resting recording, instead of raw EEG samples. Training is at 160 Hz only. Other rates are used only to see which information is lost.
 
 **Part A, rate robustness** (test MAE in Focus points, 9 participants, trained at 160 Hz):
 
