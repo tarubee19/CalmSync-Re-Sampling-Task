@@ -1,0 +1,18 @@
+# Experiment 6: use the Focus formula's own structure at 160 Hz, then test the frozen models at other sampling rates.
+# Data, windows, labels, split, preprocessing, rates and the training recipe are inherited from Experiment 3 unchanged.
+inherit: ../../experiment-03-focus-lstm-cross-rate/config/experiment.yaml
+exp3_results: ../../experiment-03-focus-lstm-cross-rate/results     # read-only
+exp5_results: ../../experiment-05-focus-spectrum-features/results   # read-only (reference numbers)
+seed: 20261215
+extra_seeds: [20261216, 20261217]
+f6:
+  lr_grid: [0.001, 0.0003]            # two-stage models
+  lr_grid_formula: [0.01, 0.003]      # the 8-input formula models are tiny and need a larger step
+  formula_train: {max_epochs: 150, patience: 20}
+  fmax_variants: {spec30: 30, spec39: 39}   # top of the log-spectrum input in Hz (39 stays below the 80 Hz Nyquist of 40)
+  joint_focus_weight: 0.1              # weight of the end-to-end Focus loss in the "joint" two-stage models
+  methods: [exp3_default, polyphase_kaiser, fft, sharp_polyphase]
+  rates: [100, 80, 320]
+  windows_per_participant: 60          # cross-rate windows per participant (same sampling idea as Experiment 5 Part A)
+  results_dir: results
+spec: {hidden: [64, 32], dropout: 0.1}   # stage-1 network of the two-stage models (same size as the Experiment 5 spectrum model)
