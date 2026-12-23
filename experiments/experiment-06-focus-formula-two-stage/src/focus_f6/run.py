@@ -12,13 +12,13 @@ import scipy
 import torch
 import yaml
 
-from . import report, train as T, xrate
+from . import report, sweep, train as T, xrate
 from .common import Bundle, ROOT, hashes, load_cfg
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["prepare", "train", "select", "final", "crossrate", "report", "all"])
+    ap.add_argument("step", choices=["prepare", "train", "select", "final", "crossrate", "sweep", "report", "all"])
     ap.add_argument("--config", default=str(ROOT / "config/experiment.yaml"))
     ap.add_argument("--raw", default=str(ROOT / "data_raw"))
     ap.add_argument("--work", default=str(ROOT / "data_work"))
@@ -31,7 +31,7 @@ def main(argv=None):
     before = {"exp3": hashes(exp3), "exp5": hashes(exp5) if exp5.exists() else {}}
     bundle = Bundle(exp3, a.work, cfg)
     cache: dict = {}
-    todo = ["prepare", "train", "select", "final", "crossrate", "report"] if a.step == "all" else [a.step]
+    todo = ["prepare", "train", "select", "final", "crossrate", "sweep", "report"] if a.step == "all" else [a.step]
     for step in todo:
         print(f"=== {step} ===", flush=True)
         if step == "prepare":
@@ -50,6 +50,9 @@ def main(argv=None):
             sel = json.loads((out / "selection.json").read_text())
             t = pd.read_csv(out / "crossrate_all.csv") if (out / "crossrate_all.csv").exists() else xrate.crossrate(bundle, cfg, out, sel, print)
             print(xrate.best_methods(t, out).round(3).to_string(index=False), flush=True)
+        elif step == "sweep":
+            if not (out / "sweep_summary.csv").exists():
+                print(sweep.run(bundle, cfg, out, print).round(2).to_string(index=False), flush=True)
         elif step == "report":
             print(report.write(out, cfg), flush=True)
     (out / "environment.json").write_text(json.dumps({"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__,

@@ -32,6 +32,13 @@ def write(out: Path, cfg: dict) -> Path:
         a = pd.read_csv(out / "attribution_by_feature.csv")
         a = a[a.method == cfg["f6"]["methods"][0]].pivot_table(index="feature_changed", columns="rate", values="MAE_vs_label").reset_index()
         s += ["**Table 5. Focus change caused by one feature at a time (validation, native path, default resampler)**\n", md(a), ""]
+    if (out / "sweep_summary.csv").exists():
+        w = pd.read_csv(out / "sweep_summary.csv")
+        s += ["**Table 6. Lowest sampling rate (Hz) down to which each feature stays within 1% / 5% of its 160 Hz value (validation)**\n", md(w), ""]
+    if (out / "sweep_all.csv").exists():
+        m = pd.read_csv(out / "sweep_all.csv"); m = m[m.kind == "model"]
+        s += ["**Table 7. Frozen models across the fine sweep (validation MAE against the 160 Hz labels)**\n",
+              md(m.pivot_table(index=["name", "method", "path"], columns="rate", values="MAE").reset_index()), ""]
     f = out / "tables.md"
     f.write_text("\n".join(s))
     return f

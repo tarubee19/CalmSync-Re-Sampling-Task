@@ -90,5 +90,12 @@ def test_formula_models_recover_the_formula_and_two_stage_runs_end_to_end(world,
     assert set(a.feature_changed) >= {"none (all at 160 Hz)", "all eight", "wavelet_entropy"}
     none = a[a.feature_changed == "none (all at 160 Hz)"]
     assert none.MAE_vs_label.nunique() == 1                                          # nothing changed: same error at every rate and method
+    from focus_f6 import sweep
+    cfg["sweep"] = {"rates": [128, 100, 64, 40], "methods": ["exp3_default"], "windows_per_participant": 4, "tolerances_pct": [1, 5]}
+    s = sweep.run(b, cfg, out, log=lambda *_: None)
+    assert set(s.feature) == set(f3.NAMES) and {"lowest_rate_within_1pct", "lowest_rate_within_5pct"} <= set(s.columns)
+    sw = pd.read_csv(out / "sweep_all.csv")
+    assert set(sw[sw.kind == "model"].name) >= {"formula_exact_no_model", "formula_linear"}
+    assert not ((sw.rate == 40) & (sw.path == "native") & sw.name.str.contains("two_stage")).any()    # spectra above Nyquist are skipped, not faked
     text = report.write(out, cfg).read_text()
-    assert "Table 3a" in text and "Table 5" in text
+    assert "Table 3a" in text and "Table 5" in text and "Table 6" in text and "Table 7" in text

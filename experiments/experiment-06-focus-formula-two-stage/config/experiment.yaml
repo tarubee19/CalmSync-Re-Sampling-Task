@@ -16,3 +16,8 @@ f6:
   windows_per_participant: 60          # cross-rate windows per participant (same sampling idea as Experiment 5 Part A)
   results_dir: results
 spec: {hidden: [64, 32], dropout: 0.1}   # stage-1 network of the two-stage models (same size as the Experiment 5 spectrum model)
+sweep:                                 # fine sweep of the device rate (validation participants only, no test data)
+  rates: [128, 120, 110, 100, 90, 80, 70, 64, 50, 40]
+  methods: [exp3_default, fft]
+  windows_per_participant: 30
+  tolerances_pct: [1, 5]               # a feature counts as "preserved" while its median relative change stays below this
