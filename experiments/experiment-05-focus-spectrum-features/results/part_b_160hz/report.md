@@ -8,6 +8,8 @@ Each model is a small network (same recipe as Part A). Selection uses validation
 
 ## 2. Validation results (the only basis for selection)
 
+**Table 1. Validation results for all 18 input variants (160 Hz, 3 seeds each; the only basis for selection).**
+
 | variant | group | inputs | lr | mean_val_MAE | sd_val_MAE | change_vs_spectrum | mean_val_Pearson | mean_val_R2 | why we tried it |
 |---|---|---|---|---|---|---|---|---|---|
 | spectrum | feature | 120 | 0.0003 | 9.193 | 0.107 | 0.000 | 0.908 | 0.820 | Reference: log power in 1 Hz bins 1-30 Hz for both channels, plus the same minus the person's resting spectrum |
@@ -29,11 +31,21 @@ Each model is a small network (same recipe as Part A). Selection uses validation
 | abl_below_20hz | ablation | 80 | 0.0003 | 11.269 | 0.183 | 2.076 | 0.865 | 0.725 | Remove 21-30 Hz (high beta) |
 | abl_no_delta | ablation | 108 | 0.0003 | 10.520 | 0.078 | 1.328 | 0.883 | 0.764 | Remove 1-3 Hz (delta) |
 
+*What this means, in simple terms:*
+
+- Full spectrum (9.19) is the best on validation. Band powers (9.94), band powers + entropies (9.91) and PLS or PCA with enough components (9.5 to 10.1) are close behind.
+- PCA with only 12 components is much worse (12.56): the biggest-variance directions are not the ones that matter for Focus.
+- Choosing the inputs most correlated with Focus was worst (15.7 to 16.3), probably because neighbouring frequency bins are near-copies of each other.
+- The formula's own 8 inputs give 0.27. That only shows the label is an exact function of them, so it is an upper bound, not a result.
+
+
 Selected on validation only: **spectrum** (mean validation MAE 9.19). `formula8_upper_bound` gives the model the formula's own eight inputs. Focus is an exact function of them, so a low error there only shows that the formula can be relearned, not that focus was predicted from EEG. It is never a candidate.
 
 ### What does the 160 Hz error depend on?
 
 Each row removes one piece of the full spectrum input. A larger increase in MAE means that piece mattered more (validation only, so differences below about the seed spread are not meaningful).
+
+**Table 2. Ablations: how much the validation error rises when one piece of information is removed.**
 
 | variant | mean_val_MAE | change_vs_spectrum |
 |---|---|---|
@@ -44,7 +56,16 @@ Each row removes one piece of the full spectrum input. A larger increase in MAE 
 | abl_below_20hz | 11.269 | 2.076 |
 | abl_no_delta | 10.520 | 1.328 |
 
+*What this means, in simple terms:*
+
+- **Calibration is the most important information:** removing it raises MAE from 9.2 to 21.7.
+- Removing 21 to 30 Hz costs about 2.1 points and removing delta (1 to 3 Hz) about 1.3.
+- Fp2 alone is as good as both channels (-0.1), while Fp1 alone is 2.3 worse.
+
+
 ## 3. Test (160 Hz, 9 participants, one frozen model per variant, descriptive only)
+
+**Table 3. Test results at 160 Hz (9 participants, one frozen model per variant, descriptive only). The last four rows are Experiment 4's raw-EEG models.**
 
 | variant | MAE | RMSE | Pearson | participant_MAE_mean |
 |---|---|---|---|---|
@@ -66,16 +87,31 @@ Each row removes one piece of the full spectrum input. A larger increase in MAE 
 | B2 EEGNet | 13.187 | 18.068 | 0.783 | – |
 | B2 LSTM2 | 13.418 | 17.189 | 0.810 | – |
 
+*What this means, in simple terms:*
+
+- The model chosen on validation (spectrum, 13.92) is not better than Experiment 4's models (11.3 to 13.4).
+- Band powers + entropies scored best on test (9.89), but it was not chosen by validation and was seen only after the test run. It is a lead that Part C re-checks, not a result.
+- All variants are far better than a constant guess (24.22).
+
+
 The last four rows are the raw-EEG models of Experiment 4 at 160 Hz, copied from its saved results for comparison.
 
 ## 4. Per-participant error: why can test differ from validation?
 
 Mean absolute error per participant for the selected `spectrum` model (columns are participant ids; each participant belongs to either validation or test):
 
+**Table 4. Mean absolute error per participant for the selected spectrum model (each participant is in either validation or test).**
+
 | model / split | S005 | S029 | S033 | S038 | S040 | S041 | S042 | S047 | S050 | S051 | S058 | S063 | S072 | S074 | S080 | S084 | S098 | S101 | S107 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | spectrum (val) | 14.3 | 7.5 | 9.9 | – | – | 9.3 | – | – | 7.7 | – | – | 11.2 | 8.2 | 6.7 | – | – | 8.3 | 9.8 | – |
 | spectrum (test) | – | – | – | 9.5 | 7.4 | – | 11.0 | 13.1 | – | 28.6 | 18.8 | – | – | – | 9.2 | 12.5 | – | – | 8.6 |
+
+*What this means, in simple terms:*
+
+- Two test participants, S051 (28.6) and S058 (18.8), have errors far above every validation participant.
+- These two people explain much of the gap between validation (9.2) and test (13.9), so the gap is partly about who was in the test set.
+
 
 With only 10 validation and 9 test participants, a few people can move the average a lot. Two test participants (S051 at 28.6 and S058 at 18.8) have errors well above every validation participant, and they account for much of the validation-to-test gap of the `spectrum` model.
 

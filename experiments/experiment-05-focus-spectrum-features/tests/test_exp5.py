@@ -184,3 +184,13 @@ def test_part_c_cv_runs_and_never_loads_test(world, tmp_path):
     k8 = L.raw_inputs(b, "val", cfg, "bands_entropy@3"); kall = L.raw_inputs(b, "val", cfg, "bands_entropy")
     assert k8.shape == kall.shape and not np.allclose(k8, kall)
     assert "Part C" in cv_report.write(out, cfg).read_text()
+
+
+def test_robust_z_calibration_variants(world):
+    from focus_spec import ladder as L
+    cfg, b, _ = world
+    cfg = copy.deepcopy(cfg)
+    for kind, n in (("bands_entropy_rz", 20), ("bands_ext_rz", 2 * (10 + len(L.EXTRA))), ("spectrum_rz", 120), ("bands_ext_rz@4", 2 * (10 + len(L.EXTRA)))):
+        x = L.raw_inputs(b, "val", cfg, kind)
+        assert x.shape[1] == n and np.isfinite(x).all(), kind
+    x = L.raw_inputs(b, "val", cfg, "bands_entropy_rz"); assert np.abs(x[:, :10]).max() <= 5 + 1e-6      # clipped z block

@@ -89,8 +89,12 @@ def feats(bundle: Bundle, split: str, cfg: dict, allow_test: bool = False):
     return task, base
 
 
-def _calibrate(task, base, bundle, split, cols, k=None):
+def _calibrate(task, base, bundle, split, cols, k=None, rz=False):
     pid = bundle.meta(split).participant
+    if rz:      # the formula's own style of baseline: (x - median) / (1.4826 * MAD) of the person's resting windows, clipped at +-5
+        st = {p: (np.median(b[:k][:, cols], 0), np.median(np.abs(b[:k][:, cols] - np.median(b[:k][:, cols], 0)), 0)) for p, b in base.items()}
+        med = np.stack([st[p][0] for p in pid]); mad = np.stack([st[p][1] for p in pid])
+        return np.concatenate([f3.robust_z(task[:, cols], med, mad), task[:, cols]], 1)
     mean_b = {p: b[:k][:, cols].mean(0) for p, b in base.items()}      # k = use only the first k resting windows (short calibration)
     ref = np.stack([mean_b[p] for p in pid])
     return np.concatenate([task[:, cols] - ref, task[:, cols]], 1)
@@ -99,9 +103,11 @@ def _calibrate(task, base, bundle, split, cols, k=None):
 def raw_inputs(bundle: Bundle, split: str, cfg: dict, kind: str, allow_test: bool = False) -> np.ndarray:
     """Calibrated, unscaled model inputs for the 160 Hz task windows of a split.
     ``kind`` may end in ``@k`` (e.g. ``bands_entropy@15``): calibrate with only the first k resting windows."""
-    k = None
+    k, rz = None, False
     if "@" in kind:
         kind, ks = kind.split("@"); k = int(ks)
+    if kind.endswith("_rz"):
+        kind, rz = kind[:-3], True
     if kind == "formula8":
         task, base = feats(bundle, split, cfg, allow_test)
         pid = bundle.meta(split).participant.to_numpy()
@@ -111,11 +117,11 @@ def raw_inputs(bundle: Bundle, split: str, cfg: dict, kind: str, allow_test: boo
     if kind in ("bands", "bands_entropy", "bands_ext", "spectrum_all"):
         task, base = feats(bundle, split, cfg, allow_test)
         cols = list(range(8)) if kind == "bands" else list(range(10)) if kind in ("bands_entropy", "spectrum_all") else list(range(10)) + list(range(18, FEAT_COLS))
-        x = _calibrate(task, base, bundle, split, cols, k)
+        x = _calibrate(task, base, bundle, split, cols, k, rz)
         if kind == "spectrum_all":
-            x = np.concatenate([_spec(bundle, split, cfg, allow_test, k), x], 1)
+            x = np.concatenate([_spec(bundle, split, cfg, allow_test, k, rz), x], 1)
         return x.astype(np.float32)
-    x = _spec(bundle, split, cfg, allow_test, k)
+    x = _spec(bundle, split, cfg, allow_test, k, rz)
     if kind == "spectrum":
         return x
     nb = cfg["spec"]["fmax_hz"] - cfg["spec"]["fmin_hz"] + 1
@@ -125,14 +131,20 @@ def raw_inputs(bundle: Bundle, split: str, cfg: dict, kind: str, allow_test: boo
     return x[:, keep]
 
 
-def _spec(bundle, split, cfg, allow_test, k):
-    if k is None:
-        return S.calibrated(bundle, split, 160, cfg, allow_test)
+def _spec(bundle, split, cfg, allow_test, k, rz=False):
     sp = cfg["spec"]
+    if k is None and not rz:
+        return S.calibrated(bundle, split, 160, cfg, allow_test)
     s = S.log_spectrum(bundle.windows(split, 160, allow_test), 160, sp["fmin_hz"], sp["fmax_hz"])
-    base = {p: S.log_spectrum(w[:k], 160, sp["fmin_hz"], sp["fmax_hz"]).mean(0) for p, w in bundle.baseline(split, 160, allow_test).items()}
-    b = np.stack([base[p] for p in bundle.meta(split).participant])
-    return np.concatenate([(s - b).reshape(len(s), -1), s.reshape(len(s), -1)], 1)
+    bl = {p: S.log_spectrum(w[:k], 160, sp["fmin_hz"], sp["fmax_hz"]) for p, w in bundle.baseline(split, 160, allow_test).items()}
+    pid = bundle.meta(split).participant
+    mu = np.stack([bl[p].mean(0) for p in pid])
+    if rz:      # per-bin z-score against the person's own resting spectrum (mean and spread over resting windows)
+        sd = np.maximum(np.stack([bl[p].std(0) for p in pid]), 0.02)
+        d = np.clip((s - mu) / sd, -5, 5)
+    else:
+        d = s - mu
+    return np.concatenate([d.reshape(len(s), -1), s.reshape(len(s), -1)], 1)
 
 
 # ---------------------------------------------------------------- reducers

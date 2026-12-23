@@ -7,7 +7,8 @@ def sh(c):
 
 STEP = globals().get('STEP', 'all')     # set STEP = 'partc' before exec() to run only Part C
 sh("pip -q install braindecode==2.1.0 mne pyyaml scipy pandas joblib scikit-learn")
-sh("rm -rf /content/repo && git clone -q -b main https://github.com/tarubee19/CalmSync-Re-Sampling-Task /content/repo")
+BRANCH = globals().get("BRANCH", "main")
+sh(f"rm -rf /content/repo && git clone -q -b {BRANCH} https://github.com/tarubee19/CalmSync-Re-Sampling-Task /content/repo")
 os.chdir("/content/repo/experiments/experiment-05-focus-spectrum-features")
 D = pathlib.Path("/content/drive/MyDrive/exp5_results"); D.mkdir(exist_ok=True)
 R = pathlib.Path("results"); R.mkdir(exist_ok=True)
