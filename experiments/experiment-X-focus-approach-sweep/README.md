@@ -1,4 +1,25 @@
-# Experiment 7: trying different approaches to lower the Focus error at 160 Hz
+# Experiment X: trying different approaches to lower the Focus error at 160 Hz
+
+## In simple terms (read this first)
+
+**The problem.** Focus is a score from 0 to 100 that the CalmSync formula computes from two EEG channels. The formula uses eight numbers taken from each 4-second window (band powers, ratios, two entropies) and compares them with the person's own resting recording. We want a model that predicts this score from EEG at 160 Hz with a small error (MAE), so that we can then see what changes at other sampling rates. Earlier models stayed at an error of about 7 to 14 points.
+
+**What we found out before this experiment.** The formula is an exact function of the window. When a model is given the eight true feature values, its error is about 0. So the remaining error does not come from noisy labels or from a scaling problem. It comes from models having to learn the eight features from the signal.
+
+**What we tried here, and why.**
+1. *Compute the features exactly from the raw signal (approach B).* If the formula is an exact function of the window, we can simply write the same steps as code and keep them differentiable. This gives an error of about 0 at 160 Hz, so 160 Hz becomes a true ground truth to compare other rates with.
+2. *Let a model learn the filters (approach A).* A learnable filter bank starts with wrong frequency bands and has to find the theta, alpha and beta bands by itself. We wanted to know whether a model can discover the formula from data.
+3. *Give the model the person's baseline as input (approach D).* The score depends on the person's resting recording, so we fed the resting spectrum to the network instead of running the network separately on resting windows.
+4. *Find where the error comes from (approach C).* We replaced one predicted feature at a time, and the baseline, by the true value to see which one carries the error.
+
+**What it showed.**
+- The exact route works (error about 0) and stays within 0.5 points down to 80 Hz when the signal is resampled with FFT and brought back to 160 Hz.
+- The learnable filter bank found the right bands (theta 3.9-8.2, alpha 8.0-13.0, beta 13.0-29.3 Hz against the formula's 4-8, 8-13 and 13-30), but its error stayed at about 7.7 on the test participants. Finding the bands is not the limit.
+- Giving the baseline as input made things worse (test error 13.7).
+- No single feature explains the error. It is spread over all eight features and the baseline. Raw feature values are predicted well, but the formula divides by the person's small baseline spread, which magnifies small errors, and about 25 score points correspond to one unit of the weighted z-score sum.
+- The learned models behave the same at every sampling rate, so resampling adds almost nothing to their error.
+
+**What it means.** At 160 Hz we can reproduce the score exactly by following the formula. A model that has to learn the features can only approximate them, and the approximation error is what we measure. A learned model would be useful only if the real labels are not exactly the formula.
 
 Goal: at 160 Hz, predict the Focus score (0 to 100) from EEG with as little error as possible, then see how the same frozen models behave when the signal comes from another sampling rate. Data, windows, labels, split and preprocessing are exactly those of Experiments 3 to 6. Models are trained and selected on the validation participants only. The test participants (9, 4851 windows) are evaluated once.
 

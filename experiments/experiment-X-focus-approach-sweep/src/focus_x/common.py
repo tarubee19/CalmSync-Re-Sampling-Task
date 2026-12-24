@@ -24,7 +24,7 @@ def load_cfg(path: str | Path | None = None) -> dict:
     for k, v in e.items():
         if k == "inherit":
             continue
-        assert k not in cfg or k == "seed" and cfg[k] == v, f"Experiment 7 may not redefine inherited key {k!r}"
+        assert k not in cfg or k == "seed" and cfg[k] == v, f"Experiment X may not redefine inherited key {k!r}"
         cfg[k] = v
     cfg["exp3_results_path"] = str((path.parent / e["exp3_results"]).resolve())
     cfg["exp5_results_path"] = str((path.parent / e["exp5_results"]).resolve())

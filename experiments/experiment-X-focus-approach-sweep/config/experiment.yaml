@@ -1,4 +1,4 @@
-# Experiment 7: try several different ways to get the Focus error down at 160 Hz, then compare them at other sampling rates.
+# Experiment X: try several different ways to get the Focus error down at 160 Hz, then compare them at other sampling rates.
 # Data, windows, labels, split, preprocessing and rates are inherited from Experiment 3 unchanged.
 inherit: ../../experiment-03-focus-lstm-cross-rate/config/experiment.yaml
 exp3_results: ../../experiment-03-focus-lstm-cross-rate/results     # read-only

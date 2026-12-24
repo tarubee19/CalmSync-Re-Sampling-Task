@@ -1,4 +1,4 @@
-"""Colab launcher for Experiment 7: install, clone this branch, run the pipeline in the foreground with a heartbeat, sync to Drive.
+"""Colab launcher for Experiment X: install, clone this branch, run the pipeline in the foreground with a heartbeat, sync to Drive.
 Run after mounting Drive. Re-running resumes (finished training runs and the cross-rate table are reused)."""
 import os, pathlib, shutil, subprocess, time
 
@@ -6,10 +6,10 @@ def sh(c):
     subprocess.run(c, shell=True, check=True)
 
 STEP = globals().get("STEP", "all")
-BRANCH = globals().get("BRANCH", "experiment-07-approach-sweep")
+BRANCH = globals().get("BRANCH", "experiment-X-approach-sweep")
 sh("pip -q install braindecode==2.1.0 mne pyyaml scipy pandas joblib scikit-learn tabulate")
 sh(f"rm -rf /content/repo && git clone -q -b {BRANCH} https://github.com/tarubee19/CalmSync-Re-Sampling-Task /content/repo")
-os.chdir("/content/repo/experiments/experiment-07-focus-approach-sweep")
+os.chdir("/content/repo/experiments/experiment-X-focus-approach-sweep")
 D = pathlib.Path("/content/drive/MyDrive/exp7_results"); D.mkdir(exist_ok=True)
 R = pathlib.Path("results"); R.mkdir(exist_ok=True)
 if any(D.iterdir()):

@@ -1,4 +1,4 @@
-"""Experiment 7 models.
+"""Experiment X models.
 
 LearnableBands (approach A, learnable filter bank): the three band filters of the formula (theta, alpha, beta) are zero-phase
     band-pass filters whose lower and upper edge (in Hz) are LEARNED from data, starting from deliberately wrong edges.  Band power is

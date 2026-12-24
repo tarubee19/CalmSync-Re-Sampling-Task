@@ -12,7 +12,7 @@ def md(df, nd=2):
 
 
 def write(out: Path, cfg: dict) -> Path:
-    s = ["# Experiment 7 tables (generated)\n"]
+    s = ["# Experiment X tables (generated)\n"]
     if (out / "check_torch_features_vs_numpy_val.csv").exists():
         s += ["**Table 1. The torch feature layer against the earlier numpy features (all validation windows)**\n", md(pd.read_csv(out / "check_torch_features_vs_numpy_val.csv"), 8), ""]
         if (out / "exact_layer_val_mae.csv").exists():
