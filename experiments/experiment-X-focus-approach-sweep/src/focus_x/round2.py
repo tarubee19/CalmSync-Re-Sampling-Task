@@ -242,7 +242,7 @@ def load_model(d: Path, cfg, layer):
         m = WelchBands(layer, xf).double(); m.load_state_dict(ck["state"])
         m.edges.data = m.snapped(); m.soft = 0.05                     # hard bins at the learned (snapped) edges
     else:
-        m = Stage1(ck["kind"], layer, xf, tuple(ck["hidden"]), ck["dropout"]); m.load_state_dict(ck["state"])
+        m = Stage1(ck["kind"], layer, xf, tuple(ck.get("hidden") or cfg["fx2"]["hidden"][ck["kind"]]), ck.get("dropout", 0.1)); m.load_state_dict(ck["state"])
     m.eval(); return m
 
 
