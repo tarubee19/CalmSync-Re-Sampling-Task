@@ -1,0 +1,14 @@
+# Experiment 7: try several different ways to get the Focus error down at 160 Hz, then compare them at other sampling rates.
+# Data, windows, labels, split, preprocessing and rates are inherited from Experiment 3 unchanged.
+inherit: ../../experiment-03-focus-lstm-cross-rate/config/experiment.yaml
+exp3_results: ../../experiment-03-focus-lstm-cross-rate/results     # read-only
+exp5_results: ../../experiment-05-focus-spectrum-features/results   # read-only
+exp6_results: ../../experiment-06-focus-formula-two-stage/results   # read-only (reference numbers)
+seed: 20261215
+extra_seeds: [20261216, 20261217]
+fx:
+  lr_grid: [0.003, 0.001]
+  train: {max_epochs: 120, patience: 15, batch: 256}
+  n_filters: 12                 # learnable filter bank size (approach A)
+  filter_len: 65                # taps of each learnable band-pass filter at 160 Hz
+  results_dir: results
