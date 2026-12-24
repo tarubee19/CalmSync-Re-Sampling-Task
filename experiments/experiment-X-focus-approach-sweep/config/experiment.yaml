@@ -12,3 +12,16 @@ fx:
   n_filters: 12                 # learnable filter bank size (approach A)
   filter_len: 65                # taps of each learnable band-pass filter at 160 Hz
   results_dir: results
+fx2:                            # round 2 (augmented exact-label training)
+  steps: 4000
+  batch: 512
+  eval_every: 500
+  lr: 0.002
+  dropout: 0.1
+  hidden: {mlp_log: [64, 32], mlp_loglin: [256, 128, 64], shallow: [128, 64]}
+  variants:
+    - {name: welch_bands, kind: welch_bands, steps: 3000}
+    - {name: mlp_log, kind: mlp_log}
+    - {name: mlp_loglin, kind: mlp_loglin}
+    - {name: mlp_loglin_weighted, kind: mlp_loglin, weighted: true}
+    - {name: shallow, kind: shallow}

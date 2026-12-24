@@ -31,3 +31,32 @@ def test_pipeline_runs_end_to_end(tmp_path):
     assert t.MAE.notna().all() and {"exact_formula_no_model", "D_restdiff (mean of 3 seeds)"} <= set(t.model)
     x = P.crossrate(b, cfg, out, df, log=lambda *_: None)
     assert set(x.rate) == {160, 100, 80, 320} and x.MAE.notna().all()
+
+
+def test_round2_runs(tmp_path):
+    import torch
+    from focus_x import round2
+    cfg, b, _ = make_world(tmp_path)
+    cfg = copy.deepcopy(cfg)
+    for k in ("spectrum", "bands_hz", "total_hz", "wavelet", "downsample"):
+        cfg[k] = CFG0[k]
+    cfg["fx2"] = {**CFG0["fx2"], "steps": 6, "batch": 16, "eval_every": 3,
+                  "variants": [{"name": "welch_bands", "kind": "welch_bands"}, {"name": "mlp_log", "kind": "mlp_log"}, {"name": "mlp_loglin_w", "kind": "mlp_loglin", "weighted": True},
+                               {"name": "shallow", "kind": "shallow"}]}
+    out = tmp_path / "o"; out.mkdir()
+    df = round2.run(b, cfg, out, log=lambda *_: None)
+    assert set(df.name) == {"welch_bands", "mlp_log", "mlp_loglin_w", "shallow"} and df.val_MAE.notna().all()
+    assert df[df.name == "welch_bands"].bins.iloc[0].keys() >= {"theta", "alpha", "beta"}
+
+
+def test_welch_bands_is_exact_at_the_formula_edges():
+    import torch
+    from focus_x import round2
+    from focus_x.featlayer import FeatureLayer
+    from focus_x.common import f3, M6
+    cfg = CFG0; layer = FeatureLayer(cfg)
+    x = torch.randn(30, 2, 640, dtype=torch.float64) * 12
+    ref = layer(x)
+    xf = M6.FeatXform(ref.numpy())
+    m = round2.WelchBands(layer, xf, init=((3.5, 8.5), (7.5, 13.5), (12.5, 30.5))).double(); m.soft = 0.02
+    assert torch.allclose(m.raw(x), ref, rtol=1e-6)               # theta 4-8, alpha 8-13, beta 13-30 (bins inclusive) reproduce the exact features
