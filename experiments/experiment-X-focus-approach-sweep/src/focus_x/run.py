@@ -57,6 +57,15 @@ def main(argv=None):
             print(pd.read_csv(out / "round2" / "round2_test_160hz.csv").round(3).to_string(index=False), flush=True)
             c = pd.read_csv(out / "round2" / "round2_crossrate.csv"); c = c[c.split == "test"]
             print(c.pivot_table(index=["model", "mode"], columns="rate", values="MAE").round(3).to_string(), flush=True)
+        elif step in ("round3", "round3_final"):
+            from . import round2, round3
+            lg = lambda *m: print(*m, flush=True)
+            if step == "round3":
+                print(round3.run(bundle, cfg, out, log=lg).to_string(index=False), flush=True)
+            else:
+                if not (out / "round3" / "round2_test_160hz.csv").exists():          # the test set is evaluated once
+                    round2.final(bundle, cfg, out, round3.names(cfg), log=lg, sub="round3")
+                print(round3.summarize(out, cfg), flush=True)
         elif step == "diagnose":
             from focus_f6.common import load_cfg as load6
             ref = out / "exp6_ref"; ref.mkdir(exist_ok=True)               # work on a copy: Experiment 6 result files stay untouched

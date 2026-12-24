@@ -50,6 +50,11 @@ def test_round2_runs(tmp_path):
     t = round2.final(b, cfg, out, ["welch_bands", "mlp_log"], rates=(100, 80), log=lambda *_: None)
     assert set(t.model) == {"welch_bands", "mlp_log"} and set(t["mode"]) == {"deployed", "hybrid"} and t.MAE.notna().all()
     assert (out / "round2" / "round2_test_160hz.csv").exists()
+    from focus_x import round3
+    cfg["fx3"] = {"seeds": [0, 1], "variants": [{"name": "m_big", "kind": "mlp_loglin", "hidden": [16, 8], "steps": 6, "weighted": True}]}
+    round3.run(b, cfg, out, log=lambda *_: None)
+    round2.final(b, cfg, out, round3.names(cfg), rates=(100,), log=lambda *_: None, sub="round3")
+    assert "m_big" in round3.summarize(out, cfg)
 
 
 def test_welch_bands_is_exact_at_the_formula_edges():

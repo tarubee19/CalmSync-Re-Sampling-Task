@@ -246,11 +246,12 @@ def load_model(d: Path, cfg, layer):
     m.eval(); return m
 
 
-def final(bundle, cfg, out: Path, names, rates=(100, 80, 320), method="fft", log=print) -> pd.DataFrame:
+def final(bundle, cfg, out: Path, names, rates=(100, 80, 320), method="fft", log=print, sub="round2") -> pd.DataFrame:
     """Frozen round-2 models: test participants once at 160 Hz, then at other device rates (resampled with ``method`` and back to 160 Hz)."""
     from .common import V6, dg
-    out = out / "round2"; layer = FeatureLayer(cfg)
-    models = {n: load_model(out / f"{n}_s0", cfg, layer) for n in names}
+    import re
+    src = out / "round2"; out = out / sub; out.mkdir(exist_ok=True, parents=True); layer = FeatureLayer(cfg)
+    models = {n: load_model(src / (n if re.search(r"_s\d+$", n) else f"{n}_s0"), cfg, layer) for n in names}
     rows = []
     d = XT.get_data(bundle, cfg, "test", True)
     for n, m in models.items():

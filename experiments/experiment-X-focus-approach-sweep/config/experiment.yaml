@@ -27,3 +27,8 @@ fx2:                            # round 2 (augmented exact-label training)
     - {name: shallow, kind: shallow}
     - {name: mlp_loglin_big_long, kind: mlp_loglin, hidden: [512, 256, 128], steps: 10000}
   final: [welch_bands, mlp_loglin, mlp_loglin_weighted, mlp_loglin_big_long]
+fx3:                            # round 3 (best learned models over several seeds)
+  seeds: [0, 1, 2]
+  variants:
+    - {name: mlp_loglin_big_long, kind: mlp_loglin, hidden: [512, 256, 128], steps: 10000}
+    - {name: mlp_big_weighted_long, kind: mlp_loglin, hidden: [512, 256, 128], steps: 16000, weighted: true}
