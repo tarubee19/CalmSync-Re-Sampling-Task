@@ -174,10 +174,10 @@ In simple terms:
 
 1. The raw EEG to features to formula route at 160 Hz is valid and exact (Table 1). It is the right ground truth, and it also holds at other rates when the signal is resampled with FFT and returned to 160 Hz (Table 5).
 2. A learnable filter bank can rediscover the formula's own bands from data (Table 3). The variance-based version stays at 7.7 on test because of the way it measures band power; the Welch-based version in round 2 reaches about 0.001 (Tables 8 and 9) and is robust to sampling rate down to 100 Hz (Table 10).
-6. Among models that do not use the formula's structure, the best test error is 3.5 (larger MLP, longer training, Tables 8 and 9), against 5.9 for the Experiment 6 two-stage model on validation.
-3. Handing the network the person's resting spectrum did not help (Tables 2 and 4). It is a negative result.
-4. The remaining error of the learned models is spread over all eight features and the baseline (Tables 6 and 7). It is approximation error from learning exact functions of the window, not a scaling problem and not a sampling-rate problem.
-5. Because the labels are the formula, the exact layer gives about 0 error. A learned model can only be useful in a setting where the true label differs from the formula; there the learnable filter bank and the two-stage design are the starting points.
+3. Among models that do not use the formula's structure, the best test error is 3.5 (larger MLP, longer training, Tables 8 and 9), against 5.9 for the Experiment 6 two-stage model on validation.
+4. Handing the network the person's resting spectrum did not help (Tables 2 and 4). It is a negative result.
+5. The remaining error of the learned models is spread over all eight features and the baseline (Tables 6 and 7). It is approximation error from learning exact functions of the window, not a scaling problem and not a sampling-rate problem.
+6. Because the labels are the formula, the exact layer gives about 0 error. A learned model can only be useful in a setting where the true label differs from the formula; there the learnable filter bank and the two-stage design are the starting points.
 
 ## Limitations
 
