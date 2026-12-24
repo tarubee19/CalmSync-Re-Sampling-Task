@@ -12,13 +12,13 @@ import scipy
 import torch
 import yaml
 
-from . import report, sweep, train as T, xrate
+from . import diagnose, report, sweep, train as T, xrate
 from .common import Bundle, ROOT, hashes, load_cfg
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["prepare", "train", "select", "final", "crossrate", "sweep", "report", "all"])
+    ap.add_argument("step", choices=["prepare", "train", "select", "final", "crossrate", "sweep", "diagnose", "report", "all"])
     ap.add_argument("--config", default=str(ROOT / "config/experiment.yaml"))
     ap.add_argument("--raw", default=str(ROOT / "data_raw"))
     ap.add_argument("--work", default=str(ROOT / "data_work"))
@@ -53,6 +53,9 @@ def main(argv=None):
         elif step == "sweep":
             if not (out / "sweep_summary.csv").exists():
                 print(sweep.run(bundle, cfg, out, print).round(2).to_string(index=False), flush=True)
+        elif step == "diagnose":
+            print(diagnose.run(bundle, cfg, out).round(2).to_string(index=False), flush=True)
+            print(pd.read_csv(out / "diagnose_feature_quality_val.csv").round(3).to_string(index=False), flush=True)
         elif step == "report":
             print(report.write(out, cfg), flush=True)
     (out / "environment.json").write_text(json.dumps({"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__,

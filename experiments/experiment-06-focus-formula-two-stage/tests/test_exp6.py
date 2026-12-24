@@ -97,5 +97,9 @@ def test_formula_models_recover_the_formula_and_two_stage_runs_end_to_end(world,
     sw = pd.read_csv(out / "sweep_all.csv")
     assert set(sw[sw.kind == "model"].name) >= {"formula_exact_no_model", "formula_linear"}
     assert not ((sw.rate == 40) & (sw.path == "native") & sw.name.str.contains("two_stage")).any()    # spectra above Nyquist are skipped, not faked
+    from focus_f6 import diagnose
+    d = diagnose.run(b, cfg, out)
+    # (all_true is ~0 only on the real data, where the label is the formula; the synthetic labels are not)
+    assert set(d.what_is_perfect) >= {"nothing", "wavelet_entropy", "per-person average error removed"}
     text = report.write(out, cfg).read_text()
     assert "Table 3a" in text and "Table 5" in text and "Table 6" in text and "Table 7" in text
