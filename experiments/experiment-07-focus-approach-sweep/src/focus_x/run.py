@@ -44,7 +44,7 @@ def main(argv=None):
             if not (out / "test_160hz_metrics.csv").exists():                 # the test set is evaluated once; never re-run
                 print(P.final160(bundle, cfg, out, pd.read_csv(out / "validation_all_runs.csv")).round(3).to_string(index=False), flush=True)
         elif step == "crossrate":
-            t = pd.read_csv(out / "crossrate_all.csv") if (out / "crossrate_all.csv").exists() else P.crossrate(bundle, cfg, out, pd.read_csv(out / "validation_all_runs.csv"), print)
+            t = pd.read_csv(out / "crossrate_all.csv") if (out / "crossrate_all.csv").exists() else P.crossrate(bundle, cfg, out, pd.read_csv(out / "validation_all_runs.csv"), log=print)
             print(t[t.split == "test"].pivot_table(index="model", columns="rate", values="MAE").round(3).to_string(), flush=True)
         elif step == "diagnose":
             from focus_f6.common import load_cfg as load6
