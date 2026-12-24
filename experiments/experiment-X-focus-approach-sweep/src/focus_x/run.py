@@ -18,7 +18,7 @@ from .common import Bundle, ROOT, diag6, hashes, load_cfg
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["prepare", "check", "train", "final", "crossrate", "diagnose", "report", "round2", "all"])
+    ap.add_argument("step", choices=["prepare", "check", "train", "final", "crossrate", "diagnose", "report", "round2", "round2_final", "all"])
     ap.add_argument("--config", default=str(ROOT / "config/experiment.yaml"))
     ap.add_argument("--raw", default=str(ROOT / "data_raw"))
     ap.add_argument("--work", default=str(ROOT / "data_work"))
@@ -49,6 +49,14 @@ def main(argv=None):
         elif step == "round2":
             from . import round2
             print(round2.run(bundle, cfg, out, log=lambda *m: print(*m, flush=True)).to_string(index=False), flush=True)
+        elif step == "round2_final":
+            from . import round2
+            names = cfg["fx2"].get("final", ["welch_bands", "mlp_loglin"])
+            if not (out / "round2" / "round2_test_160hz.csv").exists():             # the test set is evaluated once
+                t = round2.final(bundle, cfg, out, names, log=lambda *m: print(*m, flush=True))
+            print(pd.read_csv(out / "round2" / "round2_test_160hz.csv").round(3).to_string(index=False), flush=True)
+            c = pd.read_csv(out / "round2" / "round2_crossrate.csv"); c = c[c.split == "test"]
+            print(c.pivot_table(index=["model", "mode"], columns="rate", values="MAE").round(3).to_string(), flush=True)
         elif step == "diagnose":
             from focus_f6.common import load_cfg as load6
             ref = out / "exp6_ref"; ref.mkdir(exist_ok=True)               # work on a copy: Experiment 6 result files stay untouched

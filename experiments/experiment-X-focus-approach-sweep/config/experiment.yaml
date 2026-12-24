@@ -25,3 +25,5 @@ fx2:                            # round 2 (augmented exact-label training)
     - {name: mlp_loglin, kind: mlp_loglin}
     - {name: mlp_loglin_weighted, kind: mlp_loglin, weighted: true}
     - {name: shallow, kind: shallow}
+    - {name: mlp_loglin_big_long, kind: mlp_loglin, hidden: [512, 256, 128], steps: 10000}
+  final: [welch_bands, mlp_loglin, mlp_loglin_big_long]

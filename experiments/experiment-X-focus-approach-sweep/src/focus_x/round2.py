@@ -162,9 +162,10 @@ def focus(model, layer, d, cache=None):
 
 
 # ---------------------------------------------------------------------------- training
-def train_variant(kind, tr, va, cfg, layer, xf, out: Path, seed=0, steps=None, log=print, **kw):
+def train_variant(kind, tr, va, cfg, layer, xf, out: Path, seed=0, steps=None, log=print, name=None, **kw):
     f2 = cfg["fx2"]; steps = steps or f2["steps"]; bs = f2["batch"]
-    d = out / f"{kind}_s{seed}"
+    name = name or kind
+    d = out / f"{name}_s{seed}"
     if (d / "metrics.json").exists():
         return json.loads((d / "metrics.json").read_text())
     d.mkdir(parents=True, exist_ok=True)
@@ -201,14 +202,14 @@ def train_variant(kind, tr, va, cfg, layer, xf, out: Path, seed=0, steps=None, l
                 r, cache = focus(model, layer, va, cache)
             mae = float(np.mean(np.abs(r["deployed"] - va["v"].y))); hy = float(np.mean(np.abs(r["hybrid"] - va["v"].y)))
             hist.append({"step": step, "loss": float(loss.detach()), "val_mae": mae, "val_mae_hybrid": hy, "sec": time.time() - t0})
-            log(f"{kind} s{seed} step {step}: loss {float(loss.detach()):.4f} val MAE {mae:.3f} hybrid {hy:.3f}")
+            log(f"{name} s{seed} step {step}: loss {float(loss.detach()):.4f} val MAE {mae:.3f} hybrid {hy:.3f}")
             if mae < best:
                 best, state = mae, copy.deepcopy(model.state_dict())
     model.load_state_dict(state)
     pd.DataFrame(hist).to_csv(d / "history.csv", index=False)
-    torch.save({"state": state, "kind": kind, "kw": kw, "xf": xf.state()}, d / "checkpoint.pt")
+    torch.save({"state": state, "kind": kind, "kw": kw, "xf": xf.state(), "hidden": list(kw.get("hidden", cfg["fx2"]["hidden"].get(kind, []))), "dropout": f2.get("dropout", 0.1)}, d / "checkpoint.pt")
     h = pd.DataFrame(hist).sort_values("val_mae").iloc[0]
-    m = {"variant": kind, "seed": seed, "steps": steps, "val_MAE": float(h.val_mae), "val_MAE_hybrid": float(h.val_mae_hybrid), "best_step": int(h.step),
+    m = {"variant": name, "kind": kind, "seed": seed, "steps": steps, "val_MAE": float(h.val_mae), "val_MAE_hybrid": float(h.val_mae_hybrid), "best_step": int(h.step),
          "seconds": float(hist[-1]["sec"]), **{k: v for k, v in kw.items()}}
     if kind == "welch_bands":
         m["learned_edges_raw"] = model.edges.detach().tolist(); m["bins"] = model.bins()
@@ -228,7 +229,51 @@ def run(bundle, cfg, out: Path, only=None, log=print) -> pd.DataFrame:
         name = v["name"]
         if only and name not in only:
             continue
-        m = train_variant(v["kind"], tr, va, cfg, layer, xf, out / name if False else out, seed=v.get("seed", 0),
+        m = train_variant(v["kind"], tr, va, cfg, layer, xf, out, seed=v.get("seed", 0), name=name,
                           steps=v.get("steps"), log=log, **{k: x for k, x in v.items() if k not in ("name", "kind", "seed", "steps")})
         rows.append({"name": name, **m}); log(f"== {name}: val MAE {m['val_MAE']:.3f} hybrid {m['val_MAE_hybrid']:.3f}")
     df = pd.DataFrame(rows); df.to_csv(out / "round2_summary.csv", index=False, float_format="%.5g"); return df
+
+
+def load_model(d: Path, cfg, layer):
+    ck = torch.load(d / "checkpoint.pt", map_location="cpu", weights_only=False)
+    xf = M6.FeatXform.from_state(ck["xf"])
+    if ck["kind"] == "welch_bands":
+        m = WelchBands(layer, xf).double(); m.load_state_dict(ck["state"])
+        m.edges.data = m.snapped(); m.soft = 0.05                     # hard bins at the learned (snapped) edges
+    else:
+        m = Stage1(ck["kind"], layer, xf, tuple(ck["hidden"]), ck["dropout"]); m.load_state_dict(ck["state"])
+    m.eval(); return m
+
+
+def final(bundle, cfg, out: Path, names, rates=(100, 80, 320), method="fft", log=print) -> pd.DataFrame:
+    """Frozen round-2 models: test participants once at 160 Hz, then at other device rates (resampled with ``method`` and back to 160 Hz)."""
+    from .common import V6, dg
+    out = out / "round2"; layer = FeatureLayer(cfg)
+    models = {n: load_model(out / f"{n}_s0", cfg, layer) for n in names}
+    rows = []
+    d = XT.get_data(bundle, cfg, "test", True)
+    for n, m in models.items():
+        r, _ = focus(m, layer, d)
+        for kind in ("deployed", "hybrid"):
+            e = np.abs(r[kind] - d["v"].y)
+            rows.append({"model": n, "mode": kind, "split": "test", "rate": 160, "windows": int(np.isfinite(e).sum()), "MAE": float(np.nanmean(e)),
+                         "RMSE": float(np.sqrt(np.nanmean((r[kind] - d["v"].y) ** 2))), "mean_shift": float(np.nanmean(r[kind] - d["v"].y))})
+    pd.DataFrame(rows).to_csv(out / "round2_test_160hz.csv", index=False, float_format="%.5g")
+    cr = []
+    for split in ("val", "test"):
+        allow = split == "test"
+        idx = dg._sample(bundle.meta(split), cfg["fx2"].get("windows_per_participant", 60), cfg["seed"])
+        meta = bundle.meta(split).loc[idx].reset_index(drop=True)
+        x160 = bundle.windows(split, 160, allow)[idx].astype(np.float64)
+        rest160 = {p: w.astype(np.float64) for p, w in bundle.baseline(split, 160, allow).items() if p in set(meta.participant)}
+        for fs in (160, *rates):
+            cond = (lambda a: a.astype(np.float32)) if fs == 160 else (lambda a: V6.resample_any(V6.resample_any(a, 160, fs, method, cfg), fs, 160, method, cfg).astype(np.float32))
+            dd = {"v": type("V", (), {"pid": meta.participant.to_numpy(), "y": meta.focus.to_numpy().astype(np.float32)})(), "x": cond(x160),
+                  "rest": {q: cond(w) for q, w in rest160.items()}}
+            for n, m in models.items():
+                r, _ = focus(m, layer, dd)
+                for kind in ("deployed", "hybrid"):
+                    cr.append({"split": split, "model": n, "mode": kind, "rate": fs, "MAE": float(np.nanmean(np.abs(r[kind] - dd["v"].y)))})
+        log(f"round2 cross-rate {split} done")
+    t = pd.DataFrame(cr); t.to_csv(out / "round2_crossrate.csv", index=False, float_format="%.5g"); return t

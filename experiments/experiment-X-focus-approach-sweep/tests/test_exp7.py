@@ -40,13 +40,16 @@ def test_round2_runs(tmp_path):
     cfg = copy.deepcopy(cfg)
     for k in ("spectrum", "bands_hz", "total_hz", "wavelet", "downsample"):
         cfg[k] = CFG0[k]
-    cfg["fx2"] = {**CFG0["fx2"], "steps": 6, "batch": 16, "eval_every": 3,
+    cfg["fx2"] = {**CFG0["fx2"], "windows_per_participant": 4, "steps": 6, "batch": 16, "eval_every": 3,
                   "variants": [{"name": "welch_bands", "kind": "welch_bands"}, {"name": "mlp_log", "kind": "mlp_log"}, {"name": "mlp_loglin_w", "kind": "mlp_loglin", "weighted": True},
                                {"name": "shallow", "kind": "shallow"}]}
     out = tmp_path / "o"; out.mkdir()
     df = round2.run(b, cfg, out, log=lambda *_: None)
     assert set(df.name) == {"welch_bands", "mlp_log", "mlp_loglin_w", "shallow"} and df.val_MAE.notna().all()
     assert df[df.name == "welch_bands"].bins.iloc[0].keys() >= {"theta", "alpha", "beta"}
+    t = round2.final(b, cfg, out, ["welch_bands", "mlp_log"], rates=(100, 80), log=lambda *_: None)
+    assert set(t.model) == {"welch_bands", "mlp_log"} and set(t["mode"]) == {"deployed", "hybrid"} and t.MAE.notna().all()
+    assert (out / "round2" / "round2_test_160hz.csv").exists()
 
 
 def test_welch_bands_is_exact_at_the_formula_edges():
