@@ -131,10 +131,50 @@ What Tables 6 and 7 mean, in simple terms:
 - Every feature is predicted well in raw terms (correlation 0.96 to 0.996). The correlation drops once the value is turned into a z-score, because dividing by the person's small baseline spread magnifies small errors.
 - Rough size of the effect: near the middle of the Focus scale one unit of the weighted z-score sum moves the score by about 25 points. Several features each wrong by 0.3 to 0.5 z-units therefore add up to a few points of error. To reach an error near 1, each feature would need to be accurate to roughly 0.1 z-units or better.
 
+## Round 2: lowest error, trained on exact labels with augmentation
+
+Round 2 keeps the formula untouched. Training windows are augmented (amplitude scale, channel swap, sign flip, time reversal, mixing two windows) and the label of every augmented window is recomputed exactly with the feature layer, so no label is guessed. Models are trained at 160 Hz only. Test participants (9) were evaluated once.
+
+**Table 8. Validation MAE at 160 Hz (deployed = model alone; hybrid = model with the exact entropies plugged in)**
+
+| model | what it is | val MAE | val MAE hybrid |
+|:--|:--|--:|--:|
+| welch_bands | the formula's own Welch band powers, only the 3 band edges learned | 0.0009 | 0.0009 |
+| mlp_loglin | MLP on log and linear spectrum | 5.33 | 3.86 |
+| mlp_loglin_weighted | same, loss weighted by each feature's weight in the formula | 4.31 | 3.23 |
+| mlp_loglin_big_long | larger MLP (512, 256, 128), 10000 steps | 3.91 | 3.03 |
+| mlp_log | MLP on log spectrum | 5.51 | 4.24 |
+| shallow | ShallowNet-style network on the spectrum | 6.51 | 6.39 |
+
+**Table 9. Test MAE at 160 Hz (9 participants, once, 4851 windows)**
+
+| model | MAE | MAE hybrid | RMSE |
+|:--|--:|--:|--:|
+| welch_bands | 0.0007 | 0.0007 | 0.0010 |
+| mlp_loglin_big_long | 3.50 | 3.17 | 5.30 |
+| mlp_loglin_weighted | 4.60 | 4.03 | 6.18 |
+| mlp_loglin | 8.37 | 7.28 | 11.75 |
+
+**Table 10. Test MAE when the signal is recorded at another rate (FFT resampling, returned to 160 Hz, models frozen)**
+
+| model | 80 Hz | 100 Hz | 160 Hz | 320 Hz |
+|:--|--:|--:|--:|--:|
+| welch_bands | 0.47 | 0.06 | 0.0007 | 0.0007 |
+| mlp_loglin_big_long | 6.34 | 3.72 | 3.72 | 3.72 |
+| mlp_loglin_weighted | 7.51 | 4.77 | 4.77 | 4.77 |
+| mlp_loglin | 8.88 | 8.66 | 8.65 | 8.65 |
+
+In simple terms:
+- The earlier filter bank's 7.8 came from measuring band power by variance. Measuring it the way the formula does (Welch, trapezoid) and learning only the three band edges gives an error of about 0.001. It starts from wrong edges (3 to 9, 7 to 14, 12 to 28 Hz) and lands on the formula's own bands (4 to 8, 8 to 13, 13 to 30 Hz), so it finds the formula rather than changing it.
+- A plain network that has to learn the whole computation stays at 3.5 to 8 on test. More weight on the important features, a larger network and longer training lowered it from 8.4 to 3.5, and the curve was still falling.
+- The cross-rate table uses 60 windows per participant, so its 160 Hz column differs slightly from Table 9.
+- The 80 Hz column loses information above 40 Hz, which is why even the exact model reads 0.47 there. Learned models lose more at 80 Hz (3.5 to 6.3 for the best).
+
 ## Conclusions
 
 1. The raw EEG to features to formula route at 160 Hz is valid and exact (Table 1). It is the right ground truth, and it also holds at other rates when the signal is resampled with FFT and returned to 160 Hz (Table 5).
-2. A learnable filter bank can rediscover the formula's own bands from data (Table 3). This is a useful check that a model could learn the formula, but on this dataset it does not beat the exact layer and does not beat the two-stage models (7.7 against 7.4 to 7.8 on test).
+2. A learnable filter bank can rediscover the formula's own bands from data (Table 3). The variance-based version stays at 7.7 on test because of the way it measures band power; the Welch-based version in round 2 reaches about 0.001 (Tables 8 and 9) and is robust to sampling rate down to 100 Hz (Table 10).
+6. Among models that do not use the formula's structure, the best test error is 3.5 (larger MLP, longer training, Tables 8 and 9), against 5.9 for the Experiment 6 two-stage model on validation.
 3. Handing the network the person's resting spectrum did not help (Tables 2 and 4). It is a negative result.
 4. The remaining error of the learned models is spread over all eight features and the baseline (Tables 6 and 7). It is approximation error from learning exact functions of the window, not a scaling problem and not a sampling-rate problem.
 5. Because the labels are the formula, the exact layer gives about 0 error. A learned model can only be useful in a setting where the true label differs from the formula; there the learnable filter bank and the two-stage design are the starting points.
