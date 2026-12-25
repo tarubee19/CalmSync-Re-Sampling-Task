@@ -18,7 +18,7 @@ from .common import Bundle, ROOT, diag6, hashes, load_cfg
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["prepare", "check", "train", "final", "crossrate", "diagnose", "report", "round2", "round2_final", "all"])
+    ap.add_argument("step", choices=["prepare", "check", "train", "final", "crossrate", "diagnose", "report", "round2", "round2_final", "round3", "round3_final", "all"])
     ap.add_argument("--config", default=str(ROOT / "config/experiment.yaml"))
     ap.add_argument("--raw", default=str(ROOT / "data_raw"))
     ap.add_argument("--work", default=str(ROOT / "data_work"))
