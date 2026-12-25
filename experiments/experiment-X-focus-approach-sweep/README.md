@@ -170,17 +170,52 @@ In simple terms:
 - The cross-rate table uses 60 windows per participant, so its 160 Hz column differs slightly from Table 9.
 - The 80 Hz column loses information above 40 Hz, which is why even the exact model reads 0.47 there. Learned models lose more at 80 Hz (3.5 to 6.3 for the best).
 
+## Round 3: the best learned models over 3 seeds
+
+Round 2 reported one run per model. Round 3 repeats the two best learned (non-structured) models with 3 seeds each, same training and the same validation-only selection, and evaluates the 9 test participants once more, now for all six runs. The earlier 3.50 in Table 9 is seed 0 of the first model.
+
+**Table 11. Validation MAE at 160 Hz, 3 seeds**
+
+| model | seed 0 | seed 1 | seed 2 | mean | sd |
+|:--|--:|--:|--:|--:|--:|
+| larger MLP, 10000 steps | 3.91 | 3.34 | 3.04 | 3.43 | 0.44 |
+| larger MLP, weighted loss, 16000 steps | 3.33 | 3.35 | 3.07 | 3.25 | 0.15 |
+
+**Table 12. Test MAE at 160 Hz, 3 seeds (9 participants, 4851 windows)**
+
+| model | seed 0 | seed 1 | seed 2 | mean | sd | min | max | mean with exact entropies |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| larger MLP, 10000 steps | 3.50 | 5.01 | 4.51 | 4.34 | 0.77 | 3.50 | 5.01 | 3.91 |
+| larger MLP, weighted loss, 16000 steps | 3.76 | 5.91 | 3.65 | 4.44 | 1.27 | 3.65 | 5.91 | 3.97 |
+
+**Table 13. Test MAE at other sampling rates (mean of 3 seeds, FFT resampling, back to 160 Hz)**
+
+| model | 80 Hz | 100 Hz | 160 Hz | 320 Hz |
+|:--|--:|--:|--:|--:|
+| larger MLP, 10000 steps | 7.51 | 4.39 | 4.38 | 4.38 |
+| larger MLP, weighted loss, 16000 steps | 6.57 | 4.21 | 4.21 | 4.21 |
+
+In simple terms:
+- The honest test error of the learned models is about 4.3 to 4.4, not 3.5. The 3.5 was the best of the three seeds.
+- The seeds differ by up to 2.3 points on test (3.65 to 5.91), more than on validation (sd 0.15 to 0.44). With only 9 test participants, the result depends on how well each run suits those people.
+- Validation (about 3.3) is lower than test (about 4.4). The checkpoint of each run was chosen on validation, so validation is slightly optimistic.
+- Against the Experiment 6 two-stage model (7.4 to 7.8 on test), the learned models are better by about 3 points. This comparison changes several things at once (augmentation, input, loss, size, training length). No run without augmentation has been made, so the gain cannot be assigned to augmentation alone.
+- Both models behave the same at 100, 160 and 320 Hz. At 80 Hz the error rises to 6.6 to 7.5.
+- The cross-rate columns use 60 windows per participant, so their 160 Hz value differs slightly from Table 12.
+
 ## Conclusions
 
 1. The raw EEG to features to formula route at 160 Hz is valid and exact (Table 1). It is the right ground truth, and it also holds at other rates when the signal is resampled with FFT and returned to 160 Hz (Table 5).
 2. A learnable filter bank can rediscover the formula's own bands from data (Table 3). The variance-based version stays at 7.7 on test because of the way it measures band power; the Welch-based version in round 2 reaches about 0.001 (Tables 8 and 9) and is robust to sampling rate down to 100 Hz (Table 10).
-3. Among models that do not use the formula's structure, the best test error is 3.5 (larger MLP, longer training, Tables 8 and 9), against 5.9 for the Experiment 6 two-stage model on validation.
+3. Among models that do not use the formula's structure, the test error over 3 seeds is about 4.3 to 4.4 (Table 12; best single seed 3.5), against 7.4 to 7.8 for the Experiment 6 two-stage models. The seed-to-seed spread on test is large (up to 2.3 points), so single numbers should not be quoted.
 4. Handing the network the person's resting spectrum did not help (Tables 2 and 4). It is a negative result.
 5. The remaining error of the learned models is spread over all eight features and the baseline (Tables 6 and 7). It is approximation error from learning exact functions of the window, not a scaling problem and not a sampling-rate problem.
 6. Because the labels are the formula, the exact layer gives about 0 error. A learned model can only be useful in a setting where the true label differs from the formula; there the learnable filter bank and the two-stage design are the starting points.
 
 ## Limitations
 
+- The augmentation (Round 2 and 3) was not ablated: the gain over Experiment 6 comes from augmentation, input, loss, size and training length together.
+- The test set was evaluated in Round 2 and again in Round 3 (new seeds of the same designs). The design was chosen on validation, but the test set is not untouched.
 - The test participants have been used in earlier experiments (3 to 6). Selection in this experiment used validation only.
 - Cross-rate numbers use FFT resampling and the return-to-160-Hz path chosen in Experiment 6, on 60 windows per participant, with three rates.
 - The diagnostic (Tables 6 and 7) covers the Experiment 6 two-stage models only, and on validation participants.
