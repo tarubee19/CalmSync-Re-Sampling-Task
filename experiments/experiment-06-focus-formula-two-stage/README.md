@@ -1,7 +1,6 @@
 # Experiment 6: formula-based Focus models at 160 Hz, frozen at other sampling rates
 
-**Status: code and tests are done; the results have not been generated yet.** `results/` is empty until the notebook in
-`notebooks/run_on_colab.ipynb` has been run. This README states the question and the design. It is completed with the results and their interpretation afterwards.
+**Status: code and tests are done. The results were generated on Colab and are kept on Google Drive, not in this repository; the full result tables are not written up here yet.** The two-stage models reached a test MAE of 7.4 to 7.8 at 160 Hz; Experiment X uses them as its reference and diagnoses where their error comes from. This README states the question and the design.
 
 ## 1. Question
 
