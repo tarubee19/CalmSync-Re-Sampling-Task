@@ -1,0 +1,18 @@
+# Experiment 8: two-stage MLP trained on augmented windows with exact labels. Data, windows, labels, split, preprocessing and rates are inherited
+# from Experiment 3 unchanged.
+inherit: ../../experiment-03-focus-lstm-cross-rate/config/experiment.yaml
+exp3_results: ../../experiment-03-focus-lstm-cross-rate/results     # read-only
+exp5_results: ../../experiment-05-focus-spectrum-features/results   # read-only
+exp6_results: ../../experiment-06-focus-formula-two-stage/results   # read-only
+seed: 20261215
+mlp:
+  batch: 512
+  eval_every: 500
+  lr: 0.002
+  dropout: 0.1
+  hidden: {mlp_log: [64, 32], mlp_loglin: [256, 128, 64]}
+  windows_per_participant: 60        # windows per participant for the other-rate test
+  seeds: [0, 1, 2]
+  variants:
+    - {name: mlp_loglin_big_long, kind: mlp_loglin, hidden: [512, 256, 128], steps: 10000}
+    - {name: mlp_big_weighted_long, kind: mlp_loglin, hidden: [512, 256, 128], steps: 16000, weighted: true}
