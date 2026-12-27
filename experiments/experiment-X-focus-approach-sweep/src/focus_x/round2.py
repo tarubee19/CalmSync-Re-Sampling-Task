@@ -185,7 +185,7 @@ def train_variant(kind, tr, va, cfg, layer, xf, out: Path, seed=0, steps=None, l
         model.train()
         if kind == "welch_bands":
             model.soft = 0.7 - 0.55 * min(1.0, step / (0.7 * steps))
-        x = augment(pool, bs, g)
+        x = pool[torch.randint(len(pool), (bs,), generator=g)] if kw.get("no_aug") else augment(pool, bs, g)      # no_aug: real windows only (ablation)
         with torch.no_grad():
             y = tfwd(xf, layer(x).double()); ok = torch.isfinite(y).all(1)
         t = model(x).double()

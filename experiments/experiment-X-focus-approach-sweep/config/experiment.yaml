@@ -32,3 +32,13 @@ fx3:                            # round 3 (best learned models over several seed
   variants:
     - {name: mlp_loglin_big_long, kind: mlp_loglin, hidden: [512, 256, 128], steps: 10000}
     - {name: mlp_big_weighted_long, kind: mlp_loglin, hidden: [512, 256, 128], steps: 16000, weighted: true}
+fx4:                            # native-rate sweep: features computed at the new rate with the written definitions (no model, validation windows only)
+  split: val
+  windows_per_participant: 100
+  methods: [exp3_default, fft]
+  rates: [40, 50, 64, 70, 80, 90, 100, 128, 320]
+fx5:                            # no-augmentation ablation of the large MLP of round 3 (real training windows only)
+  seeds: [0, 1, 2]
+  compare_to: mlp_loglin_big_long
+  variants:
+    - {name: mlp_big_noaug, kind: mlp_loglin, hidden: [512, 256, 128], steps: 10000, no_aug: true}

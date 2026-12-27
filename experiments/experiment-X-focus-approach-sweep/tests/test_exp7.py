@@ -68,3 +68,31 @@ def test_welch_bands_is_exact_at_the_formula_edges():
     xf = M6.FeatXform(ref.numpy())
     m = round2.WelchBands(layer, xf, init=((3.5, 8.5), (7.5, 13.5), (12.5, 30.5))).double(); m.soft = 0.02
     assert torch.allclose(m.raw(x), ref, rtol=1e-6)               # theta 4-8, alpha 8-13, beta 13-30 (bins inclusive) reproduce the exact features
+
+
+def test_rates_and_ablation_run(tmp_path):
+    from focus_x import ablate, rates, round2, round3
+    cfg, b, res = make_world(tmp_path)
+    from focus_x.common import f3
+    rng = np.random.default_rng(3); pids = sorted(b.man.participant.unique()); st = {"participant": pids}
+    for n in f3.NAMES:
+        st[f"median_{n}"] = rng.uniform(1, 5, len(pids)); st[f"mad_{n}"] = rng.uniform(0.2, 1, len(pids))
+    pd.DataFrame(st).to_csv(res / "baseline_statistics.csv", index=False)
+    cfg = copy.deepcopy(cfg)
+    for k in ("spectrum", "bands_hz", "total_hz", "wavelet", "downsample", "upsample", "corrected"):
+        if k in CFG0:
+            cfg[k] = CFG0[k]
+    cfg["fx4"] = {"split": "val", "windows_per_participant": 5, "min_windows": 3, "methods": ["exp3_default", "fft"], "rates": [50, 80, 100, 320]}
+    out = tmp_path / "o"; out.mkdir()
+    fo = rates.run(b, cfg, out, log=lambda *_: None)
+    assert {80, 100, 320} <= set(fo.rate) and fo.MAE_vs_160_focus.notna().all()
+    assert "theta" not in rates.cut_features(80) and "MWI" in rates.cut_features(80) and rates.cut_features(100) == "none"
+    assert "median relative change" in rates.summarize(out)
+    cfg["fx2"] = {**CFG0["fx2"], "windows_per_participant": 4, "steps": 6, "batch": 16, "eval_every": 3}
+    cfg["fx3"] = {"seeds": [0, 1], "variants": [{"name": "m_big", "kind": "mlp_loglin", "hidden": [16, 8], "steps": 6}]}
+    cfg["fx5"] = {"seeds": [0, 1], "compare_to": "m_big", "variants": [{"name": "m_noaug", "kind": "mlp_loglin", "hidden": [16, 8], "steps": 6, "no_aug": True}]}
+    round3.run(b, cfg, out, log=lambda *_: None)
+    round2.final(b, cfg, out, round3.names(cfg), rates=(100,), log=lambda *_: None, sub="round3")
+    ablate.run(b, cfg, out, log=lambda *_: None)
+    round2.final(b, cfg, out, ablate.names(cfg), rates=(100,), log=lambda *_: None, sub="ablation")
+    assert "test_no_aug" in ablate.summarize(out, cfg)

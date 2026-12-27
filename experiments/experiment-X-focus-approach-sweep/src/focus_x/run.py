@@ -18,7 +18,7 @@ from .common import Bundle, ROOT, diag6, hashes, load_cfg
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["prepare", "check", "train", "final", "crossrate", "diagnose", "report", "round2", "round2_final", "round3", "round3_final", "all"])
+    ap.add_argument("step", choices=["prepare", "check", "train", "final", "crossrate", "diagnose", "report", "round2", "round2_final", "round3", "round3_final", "rates", "ablate", "ablate_final", "all"])
     ap.add_argument("--config", default=str(ROOT / "config/experiment.yaml"))
     ap.add_argument("--raw", default=str(ROOT / "data_raw"))
     ap.add_argument("--work", default=str(ROOT / "data_work"))
@@ -66,6 +66,21 @@ def main(argv=None):
                 if not (out / "round3" / "round2_test_160hz.csv").exists():          # the test set is evaluated once
                     round2.final(bundle, cfg, out, round3.names(cfg), log=lg, sub="round3")
                 print(round3.summarize(out, cfg), flush=True)
+        elif step == "rates":
+            from . import rates
+            lg = lambda *m: print(*m, flush=True)
+            if not (out / "rates" / "native_focus_change.csv").exists():
+                rates.run(bundle, cfg, out, log=lg)
+            print(rates.summarize(out), flush=True)
+        elif step in ("ablate", "ablate_final"):
+            from . import ablate, round2
+            lg = lambda *m: print(*m, flush=True)
+            if step == "ablate":
+                print(ablate.run(bundle, cfg, out, log=lg).to_string(index=False), flush=True)
+            else:
+                if not (out / "ablation" / "round2_test_160hz.csv").exists():          # the test set is evaluated once
+                    round2.final(bundle, cfg, out, ablate.names(cfg), log=lg, sub="ablation")
+                print(ablate.summarize(out, cfg), flush=True)
         elif step == "diagnose":
             from focus_f6.common import load_cfg as load6
             ref = out / "exp6_ref"; ref.mkdir(exist_ok=True)               # work on a copy: Experiment 6 result files stay untouched
