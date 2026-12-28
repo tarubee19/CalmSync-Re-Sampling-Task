@@ -1,0 +1,3 @@
+name,val_mean,val_sd,val_hybrid_mean,seeds,test_mean,test_sd,test_min,test_max,test_hybrid_mean,test_80Hz,test_100Hz,test_160Hz,test_320Hz
+mlp_big_weighted_long,3.25,0.153,2.338,3,4.436,1.273,3.646,5.905,3.974,6.574,4.207,4.207,4.207
+mlp_loglin_big_long,3.431,0.443,2.642,3,4.339,0.768,3.5,5.006,3.91,7.509,4.386,4.384,4.384
