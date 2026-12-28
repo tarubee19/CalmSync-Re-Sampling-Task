@@ -17,7 +17,7 @@ silently give different outputs on different devices.
 
 ## 2. Research scope and planned investigation
 
-The research roadmap has four stages. **Experiment 1 (Section 3) covers stage 2. Experiments 2–5 (Sections 8–11) are follow-up studies on PhysioNet EEG: upsampling, LSTM Focus prediction across sampling rates, and calibrated comparison of published EEG models.** The other roadmap stages are planned and have not been performed.
+The research roadmap has four stages. **Experiment 1 (Section 3) covers stage 2. Experiments 2–5 and the augmented MLP experiment (Sections 8–12) are follow-up studies on PhysioNet EEG: upsampling, LSTM Focus prediction across sampling rates, calibrated comparison of published EEG models, and a two-stage MLP trained on augmented windows.** The other roadmap stages are planned and have not been performed.
 
 | Stage | Investigation | Status |
 |---|---|---|
@@ -231,3 +231,16 @@ The spectrum model is unaffected by the sampling rate. Six of the eight Focus fe
 **Part B, lower error at 160 Hz** (18 input variants, validation MAE averaged over 3 seeds): features cut validation MAE from about 14 (raw EEG) to about 9 to 10. Calibration is the most important information (removing it raises MAE from 9.2 to 21.7). PCA with 12 components loses what matters, while PLS keeps it with 8 inputs. On the 9 test participants the validation-selected spectrum model did not beat Experiment 4 (13.9 against 11.3 to 13.4), but band powers plus entropies scored 9.9. That variant was not chosen by validation, so Part C re-checked it with 5-fold cross-validation over 55 participants. The lead was not confirmed (10.90 against 10.27 for the spectrum). The best variant was band powers, entropies and extra features scaled by the person's own resting median and spread (cross-validated MAE 9.23, test MAE 8.16 after averaging 3 seeds). Shortening the resting recording to 15 windows costs about 1.7 points and to 8 windows about 3.
 
 The spectrum contains what the Focus formula uses, and giving the formula's own features gives near-zero error, so the results show what information matters, not independent evidence about focus. Details, tables and interpretation: [Experiment 5 README](experiments/experiment-05-focus-spectrum-features/README.md).
+
+## 12. Two-stage MLP with augmented training windows
+
+An MLP reads the Welch spectrum of a 4 s window (log power and compressed linear power at each 1 Hz bin, 1 to 45 Hz, two channels) and predicts the eight Focus features. The CalmSync formula, baseline step and weights are used unchanged to turn them into Focus. Training windows are augmented (blends, channel swap, sign flip, time reversal, amplitude scaling) and the extra windows are labelled with the exact feature calculation. Training is at 160 Hz only.
+
+Test MAE in Focus points (9 participants, mean of 3 seeds, resampled to the rate and back to 160 Hz for the other rates):
+
+| Model | 160 Hz | 100 Hz | 80 Hz | 320 Hz |
+|---|---|---|---|---|
+| MLP, 10,000 steps | 4.38 | 4.39 | 7.51 | 4.38 |
+| MLP, weighted loss, 16,000 steps | 4.21 | 4.21 | 6.57 | 4.21 |
+
+The earlier two-stage model without augmentation scored about 7.4 to 7.8 at 160 Hz. The table uses 60 windows per test participant, so its 160 Hz values differ slightly from the full test MAE (4.34 and 4.44). Seeds differ by up to 2.3 points. The error is unchanged down to 100 Hz and rises at 80 Hz. The training labels come from the formula itself, a run without augmentation has not been done, and the table does not show how the features behave when computed natively at a lower rate. Details, tables and limitations: [MLP experiment README](experiments/experiment-mlp-focus-augmented/README.md).
